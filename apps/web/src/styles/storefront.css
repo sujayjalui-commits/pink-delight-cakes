@@ -3670,7 +3670,7 @@
         }
 
         .reviews-page .testimonial-band {
-            background: linear-gradient(180deg, rgba(255, 244, 236, 0.76), rgba(255, 248, 242, 0.35));
+            background: var(--bg);
         }
 
         .reviews-page .reviews-storyboard {
