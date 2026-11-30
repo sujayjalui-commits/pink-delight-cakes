@@ -3674,152 +3674,74 @@
         }
 
         .reviews-page .reviews-storyboard {
-            max-width: 55rem;
-            margin: 0 auto;
+            width: min(100%, 48rem);
+            margin-inline: auto;
         }
 
         .reviews-page .reviews-intro {
-            max-width: 42rem;
-            margin: -0.35rem auto 3rem;
-            text-align: center;
-            display: grid;
-            gap: 0;
+            padding-bottom: 1.25rem;
+            margin-bottom: clamp(1.25rem, 3vw, 2rem);
+            border-bottom: 1px solid var(--border);
         }
 
-        .reviews-page .reviews-intro h2 {
+        .reviews-page .reviews-intro h1 {
+            font: 500 clamp(2.25rem, 5vw, 3.5rem)/1.12 "Bodoni Moda", serif;
             margin: 0;
-            font-family: "Bodoni Moda", serif;
-            font-size: clamp(2.05rem, 3.4vw, 3rem);
-            line-height: 1.03;
-            letter-spacing: 0.01em;
         }
 
         .reviews-page .review-grid {
             grid-template-columns: minmax(0, 1fr);
-            gap: 0;
-            align-items: stretch;
-        }
-
-        .reviews-page .review-grid--empty {
-            grid-template-columns: minmax(0, 1fr);
+            gap: 1.1rem;
         }
 
         .reviews-page .testimonial-card {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            gap: 1.45rem;
-            padding: 2.2rem 0;
-            border-radius: 0;
-            background: transparent;
-            border-top: 1px solid rgba(111, 78, 55, 0.1);
-            box-shadow: none;
-            align-items: start;
+            background: #fffbf6;
+            border: 1px solid var(--border);
+            border-radius: 1.25rem;
+            padding: clamp(1.1rem, 3vw, 2rem);
             min-height: 0;
-        }
-
-        .reviews-page .testimonial-card:first-child {
-            border-top: 0;
-            padding-top: 0;
-        }
-
-        .reviews-page .testimonial-card:last-child {
-            border-bottom: 1px solid rgba(111, 78, 55, 0.1);
-        }
-
-        .reviews-page .testimonial-card__avatar {
-            width: 3.4rem;
-            height: 3.4rem;
-            border-radius: 999px;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(180deg, rgba(255, 248, 244, 0.98), rgba(244, 229, 222, 0.9));
-            border: 1px solid rgba(205, 163, 154, 0.38);
-            color: var(--accent);
-            font-family: "Be Vietnam Pro", sans-serif;
-            font-size: 0.96rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-        }
-
-        .reviews-page .testimonial-card__content {
-            min-width: 0;
+            box-shadow: none;
+            overflow-wrap: anywhere;
         }
 
         .reviews-page .testimonial-card__header {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            gap: 1rem;
-            align-items: start;
-            margin-bottom: 0.9rem;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: .85rem;
         }
 
-        .reviews-page .testimonial-card__identity {
+        .reviews-page .testimonial-card__avatar {
             display: grid;
-            gap: 0.35rem;
+            place-items: center;
+            width: 2.6rem;
+            height: 2.6rem;
+            border-radius: 50%;
+            background: #f3e4dc;
+            color: #754939;
+            font-weight: 600;
         }
 
-        .reviews-page .testimonial-card__identity h3 {
+        .reviews-page .testimonial-card__identity h2 {
             margin: 0;
-            font-family: "Cormorant Garamond", serif;
-            font-size: clamp(2rem, 2.7vw, 2.45rem);
-            line-height: 0.96;
-            font-style: italic;
-            letter-spacing: 0.01em;
+            font: 600 1.5rem/1.2 "Cormorant Garamond", serif;
         }
 
-        .reviews-page .stars {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-            color: #d48f86;
-            margin-bottom: 0;
-            font-size: 0.66rem;
-            letter-spacing: 0.06em;
-        }
-
-        .reviews-page .testimonial-card__rating-label {
-            padding-top: 0.5rem;
-            color: var(--muted);
-            font-size: 0.73rem;
-            font-weight: 700;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            white-space: nowrap;
-        }
+        .reviews-page .testimonial-card__identity span { color: #715c51; }
+        .reviews-page .stars { color: #976537; font-size: .8rem; margin: 0; }
 
         .reviews-page .testimonial-card__quote {
-            margin: 0;
-            max-width: 40rem;
+            margin: 1rem 0 0;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
             color: var(--text);
-            font-size: 1.08rem;
-            line-height: 1.82;
+            font-size: 1rem;
+            line-height: 1.7;
         }
 
-        .reviews-page .testimonial-card__tags {
-            margin-top: 1.2rem;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-        }
-
-        .reviews-page .testimonial-card__tags span {
-            display: inline-flex;
-            align-items: center;
-            min-height: 2rem;
-            padding: 0.42rem 0.86rem;
-            border-radius: 999px;
-            background: rgba(229, 154, 148, 0.18);
-            color: var(--accent);
-            font-size: 0.74rem;
-            font-weight: 700;
-            letter-spacing: 0.09em;
-            text-transform: uppercase;
-        }
-
-        .reviews-page .review-empty-state {
-            max-width: 55rem;
-            margin: 0 auto;
+        @media (max-width: 480px) {
+            .reviews-page .testimonial-card__header { grid-template-columns: auto minmax(0, 1fr); }
+            .reviews-page .stars { grid-column: 2; }
         }
 
         .story-grid {
@@ -4132,9 +4054,7 @@
                 gap: 2rem;
             }
 
-            .reviews-page .reviews-intro {
-                margin: -0.2rem auto 2.5rem;
-            }
+
 
             .featured-spotlight {
                 grid-template-columns: 1fr;
@@ -4391,43 +4311,6 @@
             .how-it-works-page .support-grid--editorial .support-card {
                 padding: 1.55rem;
                 border-radius: 24px;
-            }
-
-            .reviews-page .reviews-intro {
-                margin: -0.1rem auto 2.2rem;
-            }
-
-            .reviews-page .reviews-intro h2 {
-                font-size: 1.85rem;
-            }
-
-            .reviews-page .testimonial-card {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-                padding: 2rem 0;
-            }
-
-            .reviews-page .testimonial-card__avatar {
-                width: 3rem;
-                height: 3rem;
-            }
-
-            .reviews-page .testimonial-card__header {
-                grid-template-columns: 1fr;
-                gap: 0.8rem;
-            }
-
-            .reviews-page .testimonial-card__rating-label {
-                padding-top: 0;
-            }
-
-            .reviews-page .testimonial-card__quote {
-                font-size: 0.98rem;
-                line-height: 1.76;
-            }
-
-            .reviews-page .review-grid {
-                grid-template-columns: 1fr;
             }
 
             .menu-page .menu-editorial-intro__title {
