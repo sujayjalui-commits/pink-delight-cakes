@@ -5638,10 +5638,23 @@
 }
 .delivery-fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 1rem .875rem;
-    padding-top: .85rem;
+    padding-top: 1rem;
 }
 .delivery-fields > .field { min-width: 0; }
 .delivery-fields > .field:first-child { grid-column: 1 / -1; }
 .delivery-fields #deliveryStreet { min-height: 4.5rem; height: 4.5rem; resize: vertical; }
+.delivery-details .delivery-fields label {
+    color: var(--text);
+    font-size: .9rem;
+    letter-spacing: .02em;
+    text-transform: none;
+}
+.delivery-fields :is(input, textarea) {
+    width: 100%;
+    box-sizing: border-box;
+}
+@media (max-width: 480px) {
+    .delivery-fields { grid-template-columns: minmax(0, 1fr); }
+}
