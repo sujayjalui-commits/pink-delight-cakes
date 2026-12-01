@@ -4166,6 +4166,7 @@
 
             .hero-collage-grid,
             .contact-flow-grid,
+            .inquiry-model-section .contact-flow-grid,
             .cart-layout {
                 grid-template-columns: 1fr;
             }
