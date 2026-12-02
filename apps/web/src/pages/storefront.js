@@ -1678,9 +1678,7 @@
                 reviewGrid.classList.add("review-grid--empty");
                 reviewGrid.innerHTML = `
                     <article class="review-empty-state reveal" aria-live="polite">
-                        <span class="review-empty-state__eyebrow">Reviews not published yet</span>
-                        <h3>Customer reviews will appear here once Pink Delight Cakes is ready to publish them.</h3>
-                        <p>This section stays empty until real feedback is approved for the storefront.</p>
+                        <p>Customer reviews will appear here as they are published.</p>
                     </article>
                 `;
                 observeRevealItems(reviewGrid);
