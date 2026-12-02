@@ -1678,9 +1678,7 @@
                 reviewGrid.classList.add("review-grid--empty");
                 reviewGrid.innerHTML = `
                     <article class="review-empty-state reveal" aria-live="polite">
-                        <span class="review-empty-state__eyebrow">Reviews not published yet</span>
-                        <h3>Customer reviews will appear here once Pink Delight Cakes is ready to publish them.</h3>
-                        <p>This section stays empty until real feedback is approved for the storefront.</p>
+                        <p>Customer reviews will appear here as they are published.</p>
                     </article>
                 `;
                 observeRevealItems(reviewGrid);
@@ -1697,20 +1695,15 @@
 
                 return `
                 <article class="testimonial-card reveal">
-                    <div class="testimonial-card__avatar" aria-hidden="true">${initials}</div>
-                    <div class="testimonial-card__content">
-                        <div class="testimonial-card__header">
-                            <div class="testimonial-card__identity">
-                                <h3>${customerName}</h3>
-                                <div class="stars" aria-label="${ratingLabel}">${createStarsMarkup(rating)}</div>
-                            </div>
-                            <span class="testimonial-card__rating-label">${ratingLabel}</span>
-                        </div>
-                        <p class="testimonial-card__quote">"${escapeHtml(testimonial.quoteText || "")}"</p>
-                        <div class="testimonial-card__tags">
+                    <header class="testimonial-card__header">
+                        <div class="testimonial-card__avatar" aria-hidden="true">${initials}</div>
+                        <div class="testimonial-card__identity">
+                            <h2>${customerName}</h2>
                             <span>${occasionLabel}</span>
                         </div>
-                    </div>
+                        <div class="stars" role="img" aria-label="${ratingLabel}">${createStarsMarkup(rating)}</div>
+                    </header>
+                    <blockquote class="testimonial-card__quote">${escapeHtml(testimonial.quoteText || "")}</blockquote>
                 </article>
                 `;
             }).join("");
