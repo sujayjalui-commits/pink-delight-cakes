@@ -3284,28 +3284,6 @@
             transform: translateX(-50%);
         }
 
-        @supports (animation-timeline: view()) {
-            @media (prefers-reduced-motion: no-preference) {
-                .how-it-works-page .how-process-timeline {
-                    view-timeline-name: --process-progress;
-                    view-timeline-inset: 49% 49%;
-                }
-
-                .how-it-works-page .how-process-timeline::before {
-                    background-color: rgba(120, 89, 73, .12);
-                    background-image: linear-gradient(to bottom, #dcc5b8, #c39586 85%, #b67d73);
-                    background-repeat: no-repeat;
-                    animation: process-line-fill auto linear both;
-                    animation-timeline: --process-progress;
-                }
-            }
-        }
-
-        @keyframes process-line-fill {
-            from { background-size: 100% 0%; }
-            to { background-size: 100% 100%; }
-        }
-
         .how-it-works-page .process-chapter {
             position: relative;
             display: grid;
