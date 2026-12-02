@@ -3284,6 +3284,20 @@
             transform: translateX(-50%);
         }
 
+        @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
+            .how-it-works-page .how-process-timeline::after {
+                content: "";
+                position: absolute;
+                inset: .75rem auto .75rem 50%;
+                width: 2px;
+                transform: translateX(-50%);
+                pointer-events: none;
+                background: radial-gradient(ellipse 2px 90px at center var(--pointer-y, 0px), #b77b71, transparent);
+                opacity: var(--line-glow, 0);
+                transition: opacity 320ms ease;
+            }
+        }
+
         .how-it-works-page .process-chapter {
             position: relative;
             display: grid;
