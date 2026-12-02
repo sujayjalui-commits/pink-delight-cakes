@@ -3316,10 +3316,11 @@
             border-radius: 999px;
             border: 1px solid rgba(188, 141, 131, 0.5);
             background: rgba(255, 248, 242, 0.92);
+            background-color: color-mix(in srgb, #b77b71 var(--circle-fill, 0%), rgba(255, 248, 242, .92));
             box-shadow: 0 0 0 8px rgba(255, 248, 242, 0.76);
             transform: translate(-50%, -50%) scale(0.72);
             opacity: 0.55;
-            transition: transform 700ms var(--ease-soft), opacity 700ms var(--ease-soft), border-color 700ms var(--ease-soft);
+            transition: transform 700ms var(--ease-soft), opacity 700ms var(--ease-soft), border-color 700ms var(--ease-soft), background-color 320ms ease;
         }
 
         .how-it-works-page .process-chapter__text,

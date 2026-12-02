@@ -1,5 +1,6 @@
 (() => {
     const timeline = document.querySelector(".how-process-timeline");
+    const chapters = timeline.querySelectorAll(".process-chapter");
     const enabled = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1025px) and (prefers-reduced-motion: no-preference)");
     let pointer;
     let frame;
@@ -17,6 +18,15 @@
             }
         }
         timeline.style.setProperty("--line-glow", glow);
+        for (const chapter of chapters) {
+            let fill = 0;
+            if (glow) {
+                const rect = chapter.getBoundingClientRect();
+                const offset = Math.abs(pointer.y - rect.top - rect.height / 2);
+                fill = glow * Math.max(0, 1 - offset / 90);
+            }
+            chapter.style.setProperty("--circle-fill", (fill * 100) + "%");
+        }
     }
 
     function schedule() {
