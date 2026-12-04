@@ -5326,7 +5326,7 @@
         }
 
         .home-page .footer-bottom {
-            color: #6B4E48;
+            color: var(--accent-dark);
         }
 
         .home-page .footer-grid {
