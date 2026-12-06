@@ -122,6 +122,7 @@ export async function getPublicSettingsView(env) {
     contactPhone: databaseSettings.contact_phone,
     instagramHandle: databaseSettings.instagram_handle,
     city: databaseSettings.city,
+    deliveryPincodes: databaseSettings.delivery_pincodes,
     addressLine1: databaseSettings.address_line_1 || seedCatalog.businessSettings.addressLine1 || "",
     addressLine2: databaseSettings.address_line_2 || seedCatalog.businessSettings.addressLine2 || "",
     stateRegion: databaseSettings.state_region || seedCatalog.businessSettings.stateRegion || "Maharashtra",

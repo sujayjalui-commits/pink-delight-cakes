@@ -115,3 +115,12 @@ export function enforceAdminSetupRateLimit(env, request) {
     error: "Too many admin setup attempts. Please wait before trying again."
   });
 }
+
+export function enforceCustomerEmailRateLimit(env, request) {
+  return enforceRateLimit(env, request, {
+    bucket: "customer_email_links",
+    limit: 5,
+    windowSeconds: 900,
+    error: "Please wait before requesting another sign-in link."
+  });
+}

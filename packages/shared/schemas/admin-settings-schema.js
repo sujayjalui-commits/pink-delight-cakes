@@ -40,6 +40,11 @@ export function validateAdminSettingsInput(settings) {
   if (!isOptionalString(settings.deliveryPickupCopy)) errors.push("deliveryPickupCopy must be a string");
   if (!isOptionalString(settings.noticePeriodCopy)) errors.push("noticePeriodCopy must be a string");
   if (!isOptionalString(settings.bakeryIntroTitle)) errors.push("bakeryIntroTitle must be a string");
+  if (settings.deliveryPincodes !== undefined &&
+      (typeof settings.deliveryPincodes !== "string" || settings.deliveryPincodes.length > 5000 ||
+       settings.deliveryPincodes.split(/[\s,]+/).filter(Boolean).some(pin => !/^[1-9][0-9]{5}$/.test(pin)))) {
+    errors.push("Enter six-digit delivery pincodes separated by commas or spaces.");
+  }
   if (!isOptionalString(settings.bakeryIntroParagraph1)) errors.push("bakeryIntroParagraph1 must be a string");
   if (!isOptionalString(settings.bakeryIntroParagraph2)) errors.push("bakeryIntroParagraph2 must be a string");
   if (!isOptionalString(settings.responseTimeCopy)) errors.push("responseTimeCopy must be a string");

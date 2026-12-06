@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="/src/styles/storefront.css">
     <link rel="stylesheet" href="/src/brand-intro.css">
+    <link rel="stylesheet" href="/src/location.css">
+    <script type="module" src="/src/location.js"></script>
 </head>
 <body class="home-page" data-api-base="__API_BASE_URL__">
     <dialog id="brand-intro" aria-label="Pink Delight Cakes introduction">
@@ -65,6 +67,7 @@
                     <div class="site-nav__actions">
                         <a class="nav-icon nav-whatsapp" href="https://wa.me/918767812121" data-whatsapp-link target="_blank" rel="noreferrer" aria-label="Order on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
                         <a class="nav-bag" href="/cart/" aria-label="Open inquiry bag"><i class="fa-solid fa-bag-shopping"></i> <span class="cart-count" data-cart-count>0</span></a>
+                        <div class="delivery-account"><button type="button" data-delivery-picker aria-haspopup="dialog" aria-label="Delivery location" title="Delivery location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></button><a class="account-avatar" href="/account/" aria-label="My account" title="My account"><i class="fa-regular fa-user" aria-hidden="true"></i></a></div>
                     </div>
                 </nav>
             </div>

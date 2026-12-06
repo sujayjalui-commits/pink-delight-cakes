@@ -66,6 +66,8 @@ jobs:
 
       - name: Prepare deploy-specific Wrangler config
         env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           SITE_BASE_URL: ${{ env.CONFIGURED_SITE_BASE_URL }}
           ADMIN_BASE_URL: ${{ env.CONFIGURED_ADMIN_BASE_URL }}
           API_BASE_URL: ${{ env.CONFIGURED_API_BASE_URL }}

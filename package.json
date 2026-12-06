@@ -28,6 +28,7 @@
     "test": "node tests/api/worker-flows.test.js && node --test tests/api/order-integrity.test.js tests/api/baker-photo.test.js tests/web/order-integrity.test.js"
   },
   "dependencies": {
-    "@sentry/cloudflare": "10.42.0"
+    "@sentry/cloudflare": "10.42.0",
+    "jose": "^6.2.18"
   }
 }

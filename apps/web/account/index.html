@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>My account | Pink Delight Cakes</title><link rel="stylesheet" href="/src/styles/storefront.css">
+<link rel="stylesheet" href="./account.css"></head>
+<body class="home-page"><main><header class="account-header"><a href="/">← Pink Delight Cakes</a><h1>My account</h1><p role="status">Checking sign-in…</p><div id="google-button"></div></header><div id="dashboard" hidden><nav aria-label="Account sections"><a href="#addresses">Addresses</a><a href="#profile">Profile</a></nav><div class="panels">
+
+<section id="profile" hidden><h2>Profile</h2><form id="personal"><div class="field"><label for="full-name">Full name</label><input id="full-name" name="name" autocomplete="name" maxlength="80" required></div><div class="field"><label for="mobile">Mobile number (optional)</label><input id="mobile" name="phone" type="tel" autocomplete="tel" placeholder="+91"></div><p>Sign-in method: <span id="method"></span></p><button class="btn btn-primary btn-small">Save changes</button><p role="status" id="feedback"></p></form></section>
+<section id="addresses" hidden aria-labelledby="addresses-heading">
+<div class="address-heading"><h2 id="addresses-heading">Saved delivery addresses</h2>
+
+<button type="button" id="new-address" class="btn btn-secondary btn-small">Add address</button></div>
+<div id="address-list"></div>
+<form id="address-form" hidden>
+<div class="field"><label for="address-label">Label</label><input id="address-label" name="label" placeholder="Home or work" required maxlength="40"></div>
+<div class="field"><label for="address-street">Flat, building and street</label><textarea id="address-street" name="street" autocomplete="street-address" required maxlength="240"></textarea></div>
+<div class="field"><label for="address-city">City</label><input id="address-city" name="city" autocomplete="address-level2" required maxlength="80"></div>
+<div class="field"><label for="address-pin">Indian pincode</label><input id="address-pin" name="pincode" autocomplete="postal-code" inputmode="numeric" required maxlength="6" pattern="[1-9][0-9]{5}"></div>
+<button class="btn btn-primary btn-small">Save address</button>
+<button type="button" id="cancel-address" class="btn btn-secondary btn-small">Cancel</button>
+</form><p id="address-message" role="status"></p></section></div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button><a href="/">Return to homepage</a></div></main><script type="module" src="./account.js"></script></body></html>

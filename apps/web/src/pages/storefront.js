@@ -1123,9 +1123,39 @@
         }
         if (deliveryFields) {
             const mode = document.getElementById("cartFulfillment") || document.getElementById("fulfillment");
-            function syncAddress() {
+            const street = document.getElementById("deliveryStreet");
+            const city = document.getElementById("deliveryCity");
+            const pin = document.getElementById("deliveryPin");
+            const choice = document.getElementById("addressChoice");
+            let loading = false;
+            let savedId = "";
+            try {
+                pin.value = localStorage.getItem("pink-delight.delivery-pincode") || "";
+                savedId = localStorage.getItem("pink-delight.delivery-address-id") || "";
+            } catch {}
+            async function syncAddress() {
                 deliveryFields.disabled = mode.value !== "local_delivery";
                 deliveryFields.classList.toggle("hidden", deliveryFields.disabled);
+                if (deliveryFields.disabled || loading) return;
+                loading = true;
+                try {
+                    const response = await fetch("/api/customer/addresses", {cache:"no-store"});
+                    if (!response.ok) { loading = false; return; }
+                    const {addresses} = await response.json();
+                    for (const item of addresses) choice.add(new Option(item.label + " Â· " + item.pincode,item.id));
+                    document.getElementById("savedChoice").classList.toggle("hidden", !addresses.length);
+                    choice.onchange = () => {
+                        const item = addresses.find(a => a.id === choice.value);
+                        street.value = item?.street || "";
+                        city.value = item?.city || "";
+                        pin.value = item?.pincode || "";
+                        refreshAddressPreview();
+                    };
+                    if (!street.value && !city.value && addresses.some(a => a.id === savedId)) {
+                        choice.value = savedId;
+                        choice.onchange();
+                    }
+                } catch { /* Manual address entry remains available. */ }
             }
             function refreshAddressPreview() {
                 if (cartFulfillment) updateCartWhatsAppLink(); else updateRequestPreview();

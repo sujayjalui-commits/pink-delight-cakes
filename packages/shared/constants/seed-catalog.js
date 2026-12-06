@@ -1,6 +1,7 @@
 export const seedCatalog = {
   testimonials: [],
   businessSettings: {
+    deliveryPincodes: "400080,400081",
     brandName: "Pink Delight Cakes",
     contactEmail: "hello@pinkdelightcakes.com",
     contactPhone: "+91 87678 12121",

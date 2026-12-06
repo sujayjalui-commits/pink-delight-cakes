@@ -1,3 +1,4 @@
+import { googleAccount } from "./src/google-account.js";
 import * as Sentry from "@sentry/cloudflare";
 import { apiConfig } from "./src/config/api-config.js";
 import {
@@ -62,6 +63,10 @@ const workerHandler = {
 
       if (method === "OPTIONS") {
         return createPreflightResponse(request, env);
+      }
+
+      if (pathname.startsWith("/api/customer/")) {
+        return await googleAccount(request, env, pathname.slice("/api/customer/".length));
       }
 
       if (pathname === "/health" || pathname === systemRoutes.health) {

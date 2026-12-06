@@ -31,7 +31,7 @@ function buildUpstreamHeaders(request) {
   const requestUrl = new URL(request.url);
 
   headers.delete("host");
-  headers.delete("origin");
+  if (!requestUrl.pathname.startsWith("/api/customer/")) headers.delete("origin");
   headers.set("x-forwarded-host", requestUrl.host);
   headers.set("x-forwarded-proto", requestUrl.protocol.replace(":", ""));
 

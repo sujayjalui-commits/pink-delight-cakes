@@ -46,6 +46,10 @@ for (const [pattern, replacement] of replacements) {
   contents = contents.replace(pattern, replacement);
 }
 
+const customerBindings = ["FIREBASE_API_KEY", "GOOGLE_CLIENT_ID"]
+  .filter(name => process.env[name])
+  .map(name => name + " = " + JSON.stringify(process.env[name]));
+contents = contents.replace("[vars]", ["[vars]", ...customerBindings].join("\n"));
 fs.writeFileSync(deployConfigPath, contents);
 
 console.log(JSON.stringify({

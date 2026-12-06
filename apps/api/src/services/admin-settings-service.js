@@ -5,6 +5,7 @@ import { getAdminBusinessSettings, saveBusinessSettings } from "../db/d1-client.
 function mapBusinessSettings(settings) {
   return {
     id: settings.id,
+    deliveryPincodes: settings.delivery_pincodes,
     brandName: settings.brand_name,
     contactEmail: settings.contact_email,
     contactPhone: settings.contact_phone,
@@ -81,6 +82,7 @@ function normalizeInput(input) {
     inquiryChannel: input.inquiryChannel,
     deliveryPickupCopy: input.deliveryPickupCopy?.trim() || null,
     noticePeriodCopy: input.noticePeriodCopy?.trim() || null,
+    deliveryPincodes: input.deliveryPincodes === undefined ? null : [...new Set(input.deliveryPincodes.split(/[\s,]+/).filter(Boolean))].join(","),
     bakeryIntroTitle: input.bakeryIntroTitle?.trim() || null,
     bakeryIntroParagraph1: input.bakeryIntroParagraph1?.trim() || null,
     bakeryIntroParagraph2: input.bakeryIntroParagraph2?.trim() || null,

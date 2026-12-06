@@ -2076,6 +2076,7 @@ function fillSettingsForm(settings) {
     settingsPaymentMode.value = settings?.paymentMode === "manual_quote"
         ? "Manual quote follow-up"
         : (settings?.paymentMode || "Manual quote follow-up");
+    document.getElementById("settingsDeliveryPincodes").value = settings?.deliveryPincodes ?? "";
     settingsDeliveryPickupCopy.value = settings?.deliveryPickupCopy || "";
     settingsNoticePeriodCopy.value = settings?.noticePeriodCopy || "";
     settingsBakeryIntroTitle.value = settings?.bakeryIntroTitle || "";
@@ -2291,6 +2292,7 @@ function collectSettingsPayload() {
         instagramHandle: settingsInstagramHandle.value.trim(),
         inquiryChannel: settingsInquiryChannel.value,
         currency: settingsCurrency.value,
+        deliveryPincodes: document.getElementById("settingsDeliveryPincodes").value,
         deliveryPickupCopy: settingsDeliveryPickupCopy.value.trim(),
         noticePeriodCopy: settingsNoticePeriodCopy.value.trim(),
         bakeryIntroTitle: settingsBakeryIntroTitle.value.trim(),
