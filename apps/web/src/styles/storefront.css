@@ -4714,6 +4714,17 @@
             gap: clamp(1.2rem, 2.4vw, 2.2rem);
         }
 
+        @media (min-width: 821px) {
+            .site-nav__primary,
+            .site-nav__actions > :is(.nav-whatsapp, .nav-bag) {
+                translate: var(--nav-group-offset, -12px) 0;
+            }
+        }
+
+        @media (981px <= width <= 1580px) {
+            .site-nav:has(.delivery-account) { --nav-group-offset: -4px; }
+        }
+
         .home-page .site-nav__actions,
         .editorial-page .site-nav__actions {
             grid-column: 2;
