@@ -1,6 +1,7 @@
 main {
-  width: min(40rem, calc(100% - 2rem));
+  width: min(32rem, calc(100% - 2rem));
   margin: clamp(1rem, 6vh, 4rem) auto;
+  box-shadow: var(--shadow-soft);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -8,9 +9,49 @@ main {
 [hidden] { display: none !important; }
 .account-header, #addresses, .account-actions { padding: clamp(1.1rem, 4vw, 2rem); }
 .account-header h1, #addresses h2 { font-family: "Cormorant Garamond", Georgia, serif; line-height: 1.15; }
-.account-header h1 { margin: 1rem 0 .4rem; }
+.account-header h1 { margin: 1.35rem 0 .35rem; font-size: clamp(2.15rem, 5vw, 2.8rem); }
 .account-header p, #address-list p { margin: 0; color: var(--secondary); line-height: 1.55; }
-#google-button:not(:empty) { margin-top: 1rem; }
+.account-header > a { color: var(--secondary); font-size: .88rem; }
+.signin-card {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.signin-card form { display: grid; gap: 1rem; }
+.signin-card .field { display: grid; gap: .45rem; }
+.signin-card input, #personal input, #address-form :is(input, textarea) {
+  border: 1px solid #b99f93;
+  background: #fffdfa;
+  color: var(--text);
+  font-size: 1rem;
+}
+main :is(input, textarea, button, a):focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+.signin-card .btn-primary {
+  width: 100%;
+  min-height: 2.85rem;
+  background: #87564d;
+  color: white;
+  box-shadow: none;
+}
+.signin-card .btn-primary:hover { background: #754940; }
+.signin-card .field input { min-height: 2.85rem; }
+.signin-card p:empty { display: none; }
+.signin-card [role="status"]:not(:empty) {
+  padding: .7rem .9rem;
+  background: var(--surface-strong);
+  border-inline-start: 2px solid var(--accent-dark);
+}
+.signin-divider { display: flex; align-items: center; gap: .75rem; color: var(--secondary); font-size: .85rem; }
+.signin-divider::before, .signin-divider::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+#google-button { justify-self: center; max-width: 100%; }
+main:has(#dashboard[hidden]) .account-actions { display: none; }
+#personal, #address-form { max-width: 34rem; }
+
 #addresses, .account-actions { border-top: 1px solid var(--border); }
 .address-heading, .account-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; }
 .address-heading h2 { margin: 0; font-size: 1.55rem; }
