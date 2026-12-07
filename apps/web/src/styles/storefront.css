@@ -5661,3 +5661,7 @@
     transform: translateY(-50%);
     pointer-events: none;
 }
+
+#cartWhatsAppLink > .fa-whatsapp {
+    color: #47745a;
+}
