@@ -7,6 +7,7 @@ export async function showAddresses(api) {
   let editing;
   function open(address) {
     editing = address?.id;
+    form.querySelector('h3').textContent = editing ? 'Edit address' : 'Add address';
     form.reset();
     for (const field of ['label','street','city','pincode']) form.elements[field].value = address?.[field] || '';
     form.hidden = false;
@@ -22,6 +23,7 @@ export async function showAddresses(api) {
   async function refresh() {
     const {addresses} = await api('addresses');
     list.replaceChildren();
+    list.classList.toggle('address-list-empty', addresses.length === 0);
     if (!addresses.length) list.textContent = 'No saved addresses yet.';
     for (const address of addresses) {
       const card = document.createElement('article');

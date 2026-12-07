@@ -13,11 +13,14 @@
 
 <button type="button" id="new-address" class="btn btn-secondary btn-small">Add address</button></div>
 <div id="address-list"></div>
-<form id="address-form" hidden>
+<form id="address-form" aria-labelledby="address-form-title" hidden>
+<h3 id="address-form-title">Add address</h3>
 <div class="field"><label for="address-label">Label</label><input id="address-label" name="label" placeholder="Home or work" required maxlength="40"></div>
 <div class="field"><label for="address-street">Flat, building and street</label><textarea id="address-street" name="street" autocomplete="street-address" required maxlength="240"></textarea></div>
+<div class="address-locality">
 <div class="field"><label for="address-city">City</label><input id="address-city" name="city" autocomplete="address-level2" required maxlength="80"></div>
 <div class="field"><label for="address-pin">Indian pincode</label><input id="address-pin" name="pincode" autocomplete="postal-code" inputmode="numeric" required maxlength="6" pattern="[1-9][0-9]{5}"></div>
-<button class="btn btn-primary btn-small">Save address</button>
-<button type="button" id="cancel-address" class="btn btn-secondary btn-small">Cancel</button>
-</form><p id="address-message" role="status"></p></section></div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button><a href="/">Return to homepage</a></div></main><script type="module" src="./account.js"></script></body></html>
+</div>
+<div class="address-actions"><button class="btn btn-primary btn-small">Save address</button>
+<button type="button" id="cancel-address" class="btn btn-secondary btn-small">Cancel</button></div>
+</form><p id="address-message" role="status"></p></section></div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button></div></main><script type="module" src="./account.js"></script></body></html>
