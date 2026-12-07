@@ -5656,7 +5656,8 @@
 #cartWhatsAppLink > .inquiry-beta {
     position: absolute;
     top: 0;
-    right: .6rem;
+    right: calc(.6rem + 4px);
+    text-transform: none;
     transform: translateY(-50%);
     pointer-events: none;
 }
