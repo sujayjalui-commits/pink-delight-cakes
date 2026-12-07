@@ -61,6 +61,19 @@ body.has-bakery-cursor .delivery-picker[open] button {
 .delivery-account [data-delivery-picker] .fa-location-dot { color: var(--accent-dark); font-size: .85rem; }
 .delivery-account [data-delivery-picker] .fa-chevron-down { font-size: .55rem; color: var(--secondary);
 }
+@media (min-width: 1581px) {
+  @supports (left: anchor(--delivery-bag right)) {
+    .site-nav__actions > .nav-bag { anchor-name: --delivery-bag; }
+    .delivery-account [data-delivery-picker] {
+      position: fixed;
+      /* The avatar starts 3.75rem from the right edge of the header. */
+      inset: 50% 3.75rem auto anchor(--delivery-bag right);
+      width: max-content;
+      margin-inline: auto;
+      translate: 0 -50%;
+    }
+  }
+}
 @media (min-width:821px) {
   .home-page .site-nav__actions { position: relative; }
   .delivery-account { position: absolute; left: calc(100% + .35rem); }
