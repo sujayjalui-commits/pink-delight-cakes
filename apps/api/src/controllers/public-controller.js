@@ -65,7 +65,7 @@ export async function handleLookupOrderRequest(request, env, executionCtx) {
   return createJsonResponse(result, result.ok ? 200 : result.status || 400);
 }
 
-export async function handleCreateOrderRequest(request, env, executionCtx) {
+export async function handleCreateOrderRequest(request, env, executionCtx, subject = null) {
   const rateLimit = await enforcePublicOrderRateLimit(env, request);
 
   if (!rateLimit.ok) {
@@ -95,7 +95,7 @@ export async function handleCreateOrderRequest(request, env, executionCtx) {
     return createJsonResponse({ ok: false, error: "Invalid JSON body" }, 400);
   }
 
-  const result = await createPublicOrderRequest(env, body);
+  const result = await createPublicOrderRequest(env, body, subject);
 
   if (!result.ok) {
     const status = result.status || 400;

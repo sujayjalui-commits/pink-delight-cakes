@@ -176,3 +176,42 @@ test("failed product option replacement rolls back product and all options", asy
   const created = await createProductWithOptions(env, { ...productInput, slug: "new-cake" });
   assert.equal(env.DB.productOptions.filter((option) => option.product_id === created.id).length, 2);
 });
+import {adminBooking} from "../../apps/api/src/admin-booking.js";
+import {googleAccount,hash} from "../../apps/api/src/google-account.js";
+import {createAdminSessionToken} from "../../apps/api/src/auth/sessions.js";
+
+test("WhatsApp bookings deduplicate, replacement links expire, and a claim belongs to exactly one signed-in customer", async t => {
+  const admin = {id:1,email:"owner@example.test",role:"owner"};
+  const env = fixture(t,{adminUsers:[admin],products:[product]});
+  const session = await createAdminSessionToken(admin,env);
+  const adminPost = (path,body) => adminBooking(new Request(env.SITE_URL + path,{
+    method:"POST",headers:{cookie:"pink_delight_admin_session=" + session,"x-admin-intent":"mutate"},
+    body:JSON.stringify(body)
+  }),env,path);
+  for (const subject of ["alice","bob"]) {
+    await env.DB.prepare("INSERT INTO customer_google_accounts VALUES(?,?)").bind(subject,subject).run();
+    await env.DB.prepare("INSERT INTO customer_google_sessions VALUES(?,?,unixepoch()+60)").bind(await hash(subject),subject).run();
+  }
+  const account = (subject,action,token) => googleAccount(new Request(env.SITE_URL + "/api/customer/" + action,{
+    method:token ? "POST":"GET",headers:{cookie:"pd_customer="+subject,origin:env.SITE_URL},
+    body:token ? JSON.stringify({token}) : undefined
+  }),env,action);
+  const booking = {customer:"Guest",phone:"9000000000",cake:"Raspberry cake",date:"2027-01-02",amount:1200,fulfillment:"pickup",key:crypto.randomUUID()};
+  const {id} = await (await adminPost("/api/admin/bookings",booking)).json();
+  assert.ok(id);
+  assert.equal((await (await adminPost("/api/admin/bookings",booking)).json()).id,id);
+  assert.equal(env.DB.orderStatusHistory.length,1);
+  const link = async () => (await (await adminPost("/api/admin/orders/"+id+"/claim-link")).json()).token;
+  const old = await link();
+  const expired = await link();
+  assert.equal((await account("alice","claim",old)).status,410);
+  env.DB.sqlite.exec("UPDATE order_requests SET claim_expires=0");
+  assert.equal((await account("alice","claim",expired)).status,410);
+  const current = await link();
+  assert.equal((await account("unknown","claim",current)).status,401);
+  assert.equal((await account("alice","claim",current)).status,200);
+  assert.equal((await account("bob","claim",current)).status,410);
+  await createPublicOrderRequest(env,inquiry,"alice");
+  assert.deepEqual((await (await account("alice","history")).json()).items.map(x=>x.booked),[0,1]);
+  assert.deepEqual((await (await account("bob","history")).json()).items,[]);
+});

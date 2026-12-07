@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>My account | Pink Delight Cakes</title><link rel="stylesheet" href="/src/styles/storefront.css">
 <link rel="stylesheet" href="./account.css"></head>
-<body class="home-page"><main><header class="account-header"><a href="/">← Pink Delight Cakes</a><h1>My account</h1><p role="status">Checking sign-in…</p><div id="google-button"></div></header><div id="dashboard" hidden><nav aria-label="Account sections"><a href="#addresses">Addresses</a><a href="#profile">Profile</a></nav><div class="panels">
+<body class="home-page"><main><header class="account-header"><a href="/">← Pink Delight Cakes</a><h1>My account</h1><p role="status">Checking sign-in…</p><div id="google-button"></div></header><div id="dashboard" hidden><nav aria-label="Account sections"><a href="#addresses">Addresses</a><a href="#profile">Profile</a><a href="#inquiries">My inquiries</a><a href="#orders">Order history</a></nav><div class="panels">
 
 <section id="profile" hidden><h2>Profile</h2><form id="personal"><div class="field"><label for="full-name">Full name</label><input id="full-name" name="name" autocomplete="name" maxlength="80" required></div><div class="field"><label for="mobile">Mobile number (optional)</label><input id="mobile" name="phone" type="tel" autocomplete="tel" placeholder="+91"></div><p>Sign-in method: <span id="method"></span></p><button class="btn btn-primary btn-small">Save changes</button><p role="status" id="feedback"></p></form></section>
 <section id="addresses" hidden aria-labelledby="addresses-heading">
@@ -23,4 +23,7 @@
 </div>
 <div class="address-actions"><button class="btn btn-primary btn-small">Save address</button>
 <button type="button" id="cancel-address" class="btn btn-secondary btn-small">Cancel</button></div>
-</form><p id="address-message" role="status"></p></section></div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button></div></main><script type="module" src="./account.js"></script></body></html>
+</form><p id="address-message" role="status"></p></section>
+<section id="inquiries" hidden><h2>My inquiries</h2><div class="history-list" aria-live="polite"></div></section>
+<section id="orders" hidden><h2>Order history</h2><div id="claim-booking" hidden><p>Save this booking to your signed-in account.</p><button type="button" class="btn btn-primary btn-small">Claim booking</button><p role="status"></p></div><div class="history-list" aria-live="polite"></div></section>
+</div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button></div></main><script type="module" src="./account.js"></script></body></html>

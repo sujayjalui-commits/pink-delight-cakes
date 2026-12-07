@@ -569,8 +569,8 @@ export async function createOrderRequest(env, payload) {
       delivery_updated_at,
       submission_key,
       delivery_address,
-      submission_hash
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      submission_hash, customer_subject
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(submission_key) DO NOTHING
     RETURNING *
   `;
@@ -599,7 +599,7 @@ export async function createOrderRequest(env, payload) {
       payload.deliveryUpdatedAt || null,
       payload.submissionKey,
       payload.deliveryAddress || null,
-      payload.submissionHash
+      payload.submissionHash, payload.subject || null
     );
 
   const results = await env.DB.batch([

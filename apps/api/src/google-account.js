@@ -5,7 +5,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 const keys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const week = 7 * 86400;
 const random = () => crypto.randomUUID() + crypto.randomUUID();
-async function hash(value) {
+export async function hash(value) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
@@ -20,10 +20,24 @@ export async function googleAccount(request, env, action) {
   const db = env.DB;
   const session = await hash(cookies.get('pd_customer') || '');
   const now = Math.floor(Date.now() / 1000);
-  if (action === 'profile' || action === 'addresses' || /^addresses\/[a-f0-9-]{36}$/.test(action)) {
+  if (action === 'claim' || action === 'history' || action === 'profile' || action === 'addresses' || /^addresses\/[a-f0-9-]{36}$/.test(action)) {
     if (request.method !== 'GET' && request.headers.get('Origin') !== new URL(env.SITE_URL).origin) return reply({},403);
     const owner = await db.prepare('SELECT subject FROM customer_google_sessions WHERE token_hash=? AND expires>?').bind(session,now).first();
     if (!owner) return reply({error:'Please sign in again.'},401);
+    if (action === 'history' && request.method === 'GET') {
+      const {results} = await db.prepare(`SELECT id, json_extract(product_snapshot,'$.name') AS cake, event_date, fulfillment_type, status, quoted_amount,
+        (status IN ('paid','scheduled','completed') OR EXISTS (SELECT 1 FROM order_request_status_history h WHERE h.order_request_id=o.id AND h.to_status IN ('paid','scheduled','completed'))) AS booked
+        FROM order_requests o WHERE customer_subject=? ORDER BY id DESC`).bind(owner.subject).all();
+      return reply({items:results});
+    }
+    if (action === 'claim' && request.method === 'POST') {
+      const data = await request.json().catch(() => null);
+      if (!/^[a-f0-9-]{36}$/.test(data?.token || '')) return reply({error:'Invalid booking link.'},400);
+      const row = await db.prepare('UPDATE order_requests SET customer_subject=?, claim_digest=NULL, claim_expires=NULL WHERE claim_digest=? AND claim_expires>? AND customer_subject IS NULL RETURNING id')
+        .bind(owner.subject,await hash(data.token),now).first();
+      return row ? reply({id:row.id}) : reply({error:'This link has expired or has already been used. Check Order history or ask the bakery for a fresh link.'},410);
+    }
+    if (action === 'history' || action === 'claim') return reply({},405);
     if (action === 'profile') {
       if (request.method !== 'PUT') return reply({},405);
       const data = await request.json().catch(() => null);

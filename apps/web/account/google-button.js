@@ -1,6 +1,10 @@
 export async function api(path, method = 'GET', body) {
   const response = await fetch('/api/customer/' + path, { method, headers: body ? {'Content-Type':'application/json'} : {}, body: body && JSON.stringify(body) });
-  if (!response.ok) throw Error((await response.json()).error || 'Request failed. Refresh and try again.');
+  if (!response.ok) {
+    const error = Error((await response.json()).error || 'Request failed. Refresh and try again.');
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 export async function googleButton(container,status) {

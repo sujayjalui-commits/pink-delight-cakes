@@ -1,6 +1,8 @@
 import {emailLogin} from './email-login.js';
 import {api,googleButton} from './google-button.js';
 import {showAddresses} from './addresses.js';
+import {captureClaim, bindHistory} from './history.js';
+const claimToken = captureClaim();
 const status = document.querySelector('[role=status]');
 async function start() {
   const {account, configured,emailConfigured} = await api('session');
@@ -15,8 +17,11 @@ async function start() {
     const dashboard = document.querySelector('#dashboard');
     dashboard.hidden = false;
     const panels = [...dashboard.querySelectorAll('.panels > section')];
+    const loadHistory = bindHistory(api,claimToken);
+    if (claimToken) location.hash = 'orders';
     function navigate() {
       const current = panels.find(panel => '#' + panel.id === location.hash) || panels[0];
+      if (['inquiries','orders'].includes(current.id)) loadHistory(current.id);
       for (const panel of panels) panel.hidden = panel !== current;
       for (const link of dashboard.querySelectorAll('nav a')) {
         if (link.hash === '#' + current.id) link.setAttribute('aria-current','page');
@@ -50,6 +55,7 @@ async function start() {
     return;
   }
   status.textContent = 'Sign in to your bakery account.';
+  if (claimToken) status.textContent = 'Sign in to claim your bakery booking. If you switch browsers, reopen the booking link after signing in.';
   await googleButton(document.querySelector('#google-button'),status);
 }
 start().catch(error => { status.textContent = error.message; });

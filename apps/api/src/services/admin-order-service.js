@@ -28,6 +28,7 @@ function mapOrder(order) {
   return {
     id: order.id,
     version: order.version,
+    hasAccount: Boolean(order.customer_subject),
     customerName: order.customer_name,
     customerPhone: order.customer_phone,
     customerEmail: order.customer_email,

@@ -623,7 +623,7 @@
         }
 
         function getApiUrl(pathname) {
-            return `${apiBase}${pathname}`;
+            return pathname.startsWith("/api/customer/") ? pathname : `${apiBase}${pathname}`;
         }
 
         function normalizeSpotlightImageUrl(value) {
@@ -2733,7 +2733,7 @@
 
             try {
                 payload.submissionKey = await inquirySubmissionKey("single", payload);
-                const response = await apiRequest("/api/order-requests", {
+                const response = await apiRequest("/api/customer/order-requests", {
                     method: "POST",
                     body: payload
                 });
@@ -2827,7 +2827,7 @@
 
             try {
                 payload.submissionKey = await inquirySubmissionKey("cart", payload);
-                const response = await apiRequest("/api/order-requests", {
+                const response = await apiRequest("/api/customer/order-requests", {
                     method: "POST",
                     body: payload
                 });

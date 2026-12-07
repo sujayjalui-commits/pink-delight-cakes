@@ -161,7 +161,16 @@
                             </button>
                         </div>
 
-                        <div class="filter-row" id="orderFilters"></div>
+                        <details class="summary-card"><summary>Add WhatsApp booking</summary>
+<form id="manual-booking" class="summary-grid">
+<label>Customer name<input required name="customer" maxlength="160"></label>
+<label>Mobile number<input required name="phone" type="tel" pattern="(\+91)?[0-9]{10}"></label>
+<label>Cake description<input required name="cake" maxlength="160"></label>
+<label>Fulfillment date<input required name="date" type="date"></label>
+<label>Agreed price (₹)<input required name="amount" type="number" min="1" step="1"></label>
+<label>Fulfillment<select name="fulfillment"><option value="pickup">Pickup</option><option value="local_delivery">Delivery</option></select></label>
+<button class="btn btn-primary">Save confirmed booking</button><p role="status"></p></form></details>
+<div class="filter-row" id="orderFilters"></div>
 
                         <div class="toolbar-row">
                             <label class="search-field">
@@ -239,6 +248,9 @@
 
                                 <form class="editor-form hidden" id="orderForm">
                                     <div class="detail-summary" id="orderSummary"></div>
+<button id="confirm-booking" class="btn btn-secondary" type="button">Confirm as booking</button>
+<button id="create-claim" class="btn btn-secondary" type="button">Create private claim link</button>
+<div id="claim-output" hidden><label>Private link · valid for 7 days<input readonly aria-label="Private booking link"></label><button class="btn btn-secondary" type="button">Copy link</button></div>
 
                                     <div class="editor-group">
                                         <div class="group-head">

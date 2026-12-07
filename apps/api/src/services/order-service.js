@@ -607,7 +607,7 @@ async function submissionFingerprint(input) {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export async function createPublicOrderRequest(env, input) {
+export async function createPublicOrderRequest(env, input, subject = null) {
   if (!hasDatabase(env)) {
     return {
       ok: false,
@@ -666,6 +666,7 @@ export async function createPublicOrderRequest(env, input) {
 
   const payload = {
     ...draft,
+    subject,
     submissionKey,
     submissionHash,
     productId: databaseProduct ? databaseProduct.id : null,

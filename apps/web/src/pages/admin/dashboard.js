@@ -1517,6 +1517,10 @@ function renderOrderDetail() {
         return;
     }
 
+    document.querySelector("#claim-output").hidden = true;
+    const confirmed = ["scheduled","paid","completed"].includes(order.status);
+    document.querySelector("#confirm-booking").hidden = confirmed || order.status === "cancelled";
+    document.querySelector("#create-claim").hidden = !confirmed || order.hasAccount;
     orderEmptyState.classList.add("hidden");
     orderForm.classList.remove("hidden");
 
@@ -3451,3 +3455,45 @@ init().catch((error) => {
     setAuthState("Unable to start the dashboard right now.", "error");
     showToast("Dashboard boot failed. Check the browser console and API origin.", "error");
 });
+const manualBooking = document.querySelector('#manual-booking');
+let bookingKey = crypto.randomUUID();
+manualBooking.onsubmit = async event => {
+    event.preventDefault();
+    const button = manualBooking.querySelector('button');
+    const feedback = manualBooking.querySelector('[role=status]');
+    button.disabled = true;
+    try {
+        const data = Object.fromEntries(new FormData(manualBooking));
+        const {id} = await apiRequest('/admin/bookings',{method:'POST',body:{...data,amount:Number(data.amount),key:bookingKey}});
+        bookingKey = crypto.randomUUID();
+        manualBooking.reset();
+        feedback.textContent = 'Booking #' + id + ' saved.';
+        await loadOrders();
+        state.activeOrderId = id;
+        renderOverview();
+        renderOrdersList();
+        renderOrderDetail();
+    } catch (error) { feedback.textContent = error.message; }
+    finally { button.disabled = false; }
+};
+document.querySelector('#confirm-booking').onclick = () => saveOrderPatch({status:'scheduled'},{
+    button:document.querySelector('#confirm-booking'),defaultLabel:'Confirm as booking',successMessage:'Booking confirmed.'
+});
+const claimOutput = document.querySelector('#claim-output');
+document.querySelector('#create-claim').onclick = async event => {
+    const button = event.currentTarget;
+    const id = state.activeOrderId;
+    button.disabled = true;
+    try {
+        const {token} = await apiRequest('/admin/orders/' + id + '/claim-link',{method:'POST'});
+        if (id !== state.activeOrderId) return;
+        claimOutput.querySelector('input').value = location.origin + '/account/#claim=' + token;
+        claimOutput.hidden = false;
+    } catch (error) { showToast(error.message,'error'); }
+    finally { button.disabled = false; }
+};
+claimOutput.querySelector('button').onclick = async () => {
+    const input = claimOutput.querySelector('input');
+    try { await navigator.clipboard.writeText(input.value); showToast('Booking link copied.','success'); }
+    catch { input.select(); }
+};

@@ -1,4 +1,5 @@
-import { googleAccount } from "./src/google-account.js";
+import { adminBooking } from "./src/admin-booking.js";
+import { googleAccount, hash } from "./src/google-account.js";
 import * as Sentry from "@sentry/cloudflare";
 import { apiConfig } from "./src/config/api-config.js";
 import {
@@ -65,6 +66,15 @@ const workerHandler = {
         return createPreflightResponse(request, env);
       }
 
+      if (pathname === '/api/customer/order-requests' && method === 'POST') {
+        if (request.headers.get('Origin') !== new URL(env.SITE_URL).origin) return createJsonResponse({},403);
+        const token = /(?:^|;\s*)pd_customer=([^;]+)/.exec(request.headers.get('Cookie') || '')?.[1];
+        const owner = token && await env.DB.prepare('SELECT subject FROM customer_google_sessions WHERE token_hash=? AND expires>unixepoch()').bind(await hash(token)).first();
+        return handleCreateOrderRequest(request,env,executionCtx,owner?.subject || null);
+      }
+      if (method === 'POST' && (pathname === '/api/admin/bookings' || /^\/api\/admin\/orders\/\d+\/claim-link$/.test(pathname))) {
+        return adminBooking(request,env,pathname);
+      }
       if (pathname.startsWith("/api/customer/")) {
         return await googleAccount(request, env, pathname.slice("/api/customer/".length));
       }

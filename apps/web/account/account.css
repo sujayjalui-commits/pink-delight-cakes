@@ -99,3 +99,15 @@ main:has(#dashboard:not([hidden])) h1 { margin-top: .7rem; }
 @media (max-width: 620px) {
   .address-locality { grid-template-columns: minmax(0, 1fr); }
 }
+#dashboard nav { flex-wrap: wrap; }
+.history-list { display: grid; gap: .8rem; line-height: 1.6; color: var(--secondary); }
+.history-list article, #claim-booking { padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: 1rem; background: rgba(255,255,255,.65); }
+.history-list article { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem .75rem; align-items: start; }
+.history-list h3 { margin: 0; font: 600 1.4rem/1.25 "Cormorant Garamond",Georgia,serif; overflow-wrap: anywhere; color: var(--text); }
+.history-list p { grid-column: 1/-1; margin: 0; }
+.history-status { padding: .2rem .65rem; border-radius: 1rem; color: #67463e; background: #f3e6df; font-size: .82rem; text-transform: capitalize; }
+#claim-booking { margin-bottom: 1rem; }
+@media (max-width: 480px) {
+  #dashboard nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #dashboard nav a { padding: .7rem .45rem; }
+}
