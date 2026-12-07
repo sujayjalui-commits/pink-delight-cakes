@@ -4725,6 +4725,10 @@
             .site-nav:has(.delivery-account) { --nav-group-offset: -5px; }
         }
 
+        @media (min-width: 1581px) {
+            .site-nav:has(.delivery-account) { --nav-group-offset: -52px; }
+        }
+
         .home-page .site-nav__actions,
         .editorial-page .site-nav__actions {
             grid-column: 2;
