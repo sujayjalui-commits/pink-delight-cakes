@@ -5647,3 +5647,16 @@
 @media (max-width: 480px) {
     .delivery-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+#cartWhatsAppLink {
+    position: relative;
+    overflow: visible;
+}
+
+#cartWhatsAppLink > .inquiry-beta {
+    position: absolute;
+    top: 0;
+    right: .6rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
