@@ -5671,3 +5671,39 @@
 #cartWhatsAppLink > .fa-whatsapp {
     color: #47745a;
 }
+
+.reviews-page footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-block: clamp(2rem, 5vw, 4rem) 1.5rem;
+}
+.reviews-page footer .footer-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .8fr 1fr;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    align-items: start;
+}
+.reviews-page footer .footer-brand p,
+.reviews-page footer .footer-links {
+    color: #665349;
+    line-height: 1.55;
+    max-width: 38ch;
+}
+.reviews-page footer .footer-links :is(span, a):not(.inquiry-beta) { color: inherit; }
+.reviews-page footer .footer-links { gap: .45rem; justify-items: start; }
+.reviews-page footer .footer-column h4 {
+    font: 600 1.4rem/1.25 "Cormorant Garamond", Georgia, serif;
+    margin-bottom: .8rem;
+}
+.reviews-page footer .footer-links a:is(:hover, :focus-visible, [aria-current]) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.reviews-page footer .social-row a { border: 1px solid var(--border); border-radius: 50%; box-shadow: none; }
+.reviews-page footer #footerLocationText { border-top: 1px solid var(--border); margin-top: .35rem; padding-top: .75rem; }
+.reviews-page footer .footer-bottom { gap: .4rem 1.5rem; padding-top: 1rem; }
+@media (max-width: 760px) {
+    .reviews-page footer .footer-grid { grid-template-columns: minmax(0,1fr); }
+    .reviews-page footer .footer-column { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+    .reviews-page footer .footer-bottom { flex-direction: column; }
+}
