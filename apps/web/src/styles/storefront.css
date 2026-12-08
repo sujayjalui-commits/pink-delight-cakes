@@ -5770,3 +5770,30 @@
 @media (prefers-reduced-motion: reduce) {
     .home-page #about.paper-ready .about-panel > * { opacity: 1; }
 }
+
+.inquiry-contact-links { gap: .125rem; }
+.inquiry-contact-links > a {
+    display: flex;
+    gap: .35rem;
+    align-items: center;
+    min-height: 44px;
+    padding: .35rem .45rem;
+    border-radius: .35rem;
+    transition: color 180ms ease, transform 180ms ease;
+}
+.inquiry-contact-links > a span { color: inherit; }
+.inquiry-contact-links > a i {
+    font-size: .68em;
+    color: var(--accent-dark);
+    transition: transform 180ms ease;
+}
+.inquiry-contact-links > a:active { background: #f5e6df; }
+.inquiry-contact-links > a:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
+@media (hover: hover) {
+    .inquiry-contact-links > a:hover { color: #824e44; transform: translateY(-1px); }
+    .inquiry-contact-links > a:hover i { transform: translate(1px,-1px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .inquiry-contact-links > a, .inquiry-contact-links > a i { transition: none; }
+    .inquiry-contact-links > a:hover, .inquiry-contact-links > a:hover i { transform: none; }
+}
