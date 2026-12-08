@@ -5708,9 +5708,30 @@
     .reviews-page footer .footer-bottom { flex-direction: column; }
 }
 
+.inquiry-explore-links { gap: .125rem; }
 .inquiry-explore-links > a {
     position: relative;
-    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 44px;
+    padding: .35rem 1.8rem .35rem .45rem;
+    border-radius: .35rem;
+}
+.inquiry-explore-links > a::before {
+    content: "";
+    position: absolute;
+    right: .6rem;
+    width: .4rem;
+    height: .4rem;
+    border: solid var(--accent-dark);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+}
+.inquiry-explore-links > a:active { background: #f5e6df; }
+.inquiry-explore-links > a:focus-visible {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: 1px;
 }
 .inquiry-explore-links > a::after {
     content: "";
