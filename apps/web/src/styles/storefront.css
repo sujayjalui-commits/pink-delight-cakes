@@ -5730,3 +5730,29 @@
 @media (prefers-reduced-motion: reduce) {
     .inquiry-explore-links > a::after { transition: none; }
 }
+
+.home-page #about.section {
+    background: #eeedeb url('../assets/about-cool-background.png') center / cover no-repeat;
+    border: 0;
+}
+.home-page #about .story-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+}
+.home-page #about .founder-portrait-card {
+    background: transparent; border: 0; padding: 0;
+    box-shadow: none; width: 100%; max-width: 34rem; overflow: visible;
+}
+.home-page #about.paper-ready .founder-portrait-card > img,
+.home-page #about.paper-ready .portrait-chip { display: none; }
+.home-page #about .founder-portrait-card canvas { display: block; width: 100%; height: auto; }
+.home-page #about.paper-ready .about-panel,
+.home-page #about.paper-ready .founder-portrait-card { opacity: 1; transform: none; }
+.home-page #about.paper-ready:not(.paper-visible) .about-panel > * { opacity: 0; }
+@media (max-width: 700px) {
+    .home-page #about .story-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .home-page #about .founder-portrait-card { max-width: 26rem; justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-page #about.paper-ready .about-panel > * { opacity: 1; }
+}
