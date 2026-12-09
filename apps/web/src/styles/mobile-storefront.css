@@ -1,0 +1,197 @@
+/* Loaded by the storefront only at its phone breakpoint (640px and below). */
+.home-page .nav-toggle, .editorial-page .nav-toggle {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.editorial-page .home-nav-brand:has(> .home-nav-brand__title) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: .1rem .5rem;
+}
+.home-nav-brand .inquiry-nav-logo {
+    width: 48px;
+    height: 48px;
+    grid-row: span 2;
+}
+.home-nav-brand > .home-nav-brand__meta { align-self: start; }
+
+:is(.home-page, .editorial-page) .site-nav.active {
+    inset-inline: .75rem;
+    top: 100%;
+    max-height: calc(100dvh - 74px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    align-items: stretch;
+    gap: .65rem;
+    padding: .75rem;
+}
+:is(.home-page, .editorial-page) .site-nav__primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .125rem .375rem;
+}
+.site-nav .site-nav__primary > a {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    min-height: 44px;
+    padding-inline: .5rem;
+    font-size: .75rem;
+    letter-spacing: .09em;
+}
+.site-nav .site-nav__primary > a .inquiry-beta { position: static; transform: none; }
+:is(.home-page, .editorial-page) .site-nav__actions {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    gap: .5rem;
+    padding-top: .65rem;
+    border-top: 1px solid var(--border);
+}
+.site-nav .site-nav__actions > a,
+.home-page .site-nav .account-avatar,
+.site-nav__actions .delivery-account button {
+    min-width: 44px;
+    min-height: 44px;
+    width: auto;
+    scale: none;
+}
+.site-nav__actions .delivery-account { gap: .5rem; }
+
+.home-page .hero { min-height: clamp(29rem, 68svh, 35rem); }
+.home-page .hero-copy { padding-top: clamp(2rem, 7svh, 4rem); }
+.home-page .signature-section, .home-page #about.section,
+.editorial-page .section { padding-block: clamp(2.25rem, 8vw, 3.25rem); }
+
+.menu-page .menu-filter-row {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    gap: .4rem;
+    padding: .6rem;
+}
+.menu-page .menu-filter-row .menu-filter-chip {
+    width: auto;
+    max-width: 100%;
+    min-height: 44px;
+    padding-inline: .85rem;
+    white-space: normal;
+}
+
+.inquiry-model-section #contact, .cart-page .cart-items-panel,
+.cart-page .cart-summary-panel { min-width: 0; padding: clamp(1rem, 4vw, 1.5rem); }
+.inquiry-model-section .contact-flow-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+}
+.inquiry-model-section .order-form { order: -1; }
+.inquiry-model-section .contact-flow-grid > * { min-width: 0; }
+.inquiry-model-section .journey-card, .cart-page .cart-summary-card { padding: 1rem; }
+/* A tall form can exceed the reveal observer's visibility threshold on a phone. */
+.inquiry-model-section #contact.reveal, .cart-page .cart-summary-panel.reveal {
+    opacity: 1;
+    transform: none;
+}
+.field :is(input, select, textarea), .pin-row input { font-size: max(1rem, 16px); }
+
+.how-it-works-page .process-chapter:not(.process-chapter--reverse) .process-chapter__visual,
+.how-it-works-page .process-chapter--reverse .process-chapter__visual {
+    margin-inline: 0;
+    max-width: 100%;
+    min-width: 0;
+}
+.how-it-works-page .process-chapter { row-gap: 1.25rem; }
+.how-it-works-page .cta-actions { margin-top: 2rem; padding-top: 1.25rem; }
+
+.reviews-page .reviews-intro { margin-bottom: 1.25rem; }
+.reviews-page .testimonial-card { padding: clamp(1rem, 4.5vw, 1.5rem); }
+.reviews-page .testimonial-card__quote { margin-top: .85rem; padding-top: .85rem; line-height: 1.65; }
+
+.tracking-page .topbar {
+    align-items: flex-start;
+    padding: 1rem;
+    gap: .65rem;
+    margin-bottom: 1rem;
+}
+.tracking-page .topbar-links { flex-flow: row wrap; gap: .4rem .8rem; }
+.tracking-page .topbar-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tracking-page .topbar-links a {
+    min-height: 44px;
+    padding: .4rem;
+    line-height: 1.35;
+    text-align: center;
+}
+.tracking-page .home-brand-panel__inner { padding: .85rem .75rem; }
+.tracking-page .home-brand-panel h1 { font-size: clamp(1.8rem, 8.5vw, 2.5rem); }
+.tracking-page .hero-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
+}
+.tracking-page .hero-copy { display: contents; }
+.tracking-page .hero-copy > :is(h1, p) { margin: 0; }
+.tracking-page .hero-copy h1 { max-width: 20ch; font-size: clamp(2rem, 7.8vw, 2.65rem); }
+.tracking-page .hero-copy > .eyebrow { justify-self: start; }
+.tracking-page .hero-copy .details-grid { order: 1; margin: 0; gap: .6rem; }
+.tracking-page .hero-card .track-panel { padding: 1rem; }
+.tracking-page .track-panel .btn { width: 100%; }
+
+#dashboard nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem;
+}
+#dashboard nav a { display: flex; align-items: center; min-height: 44px; }
+.account-header, .signin-card, #dashboard .panels { min-width: 0; }
+#address-form { padding: 1rem; }
+.history-list article { grid-template-columns: minmax(0, 1fr); }
+.history-status { justify-self: start; }
+.delivery-picker, .delivery-picker:has([data-addresses]) {
+    width: min(28rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 1.15rem;
+}
+.delivery-picker .picker-dismiss { width: 44px; height: 44px; }
+
+.storefront-footer {
+    --muted: #705c52;
+    padding-block: 2.25rem 1.25rem;
+}
+.storefront-footer .footer-grid { gap: 1.4rem; margin-bottom: 1.35rem; }
+.storefront-footer .footer-column h4 { margin-bottom: .4rem; }
+.storefront-footer .social-row { margin-top: .75rem; }
+.storefront-footer .social-row a { width: 44px; height: 44px; }
+.storefront-footer .inquiry-explore-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .125rem .65rem;
+}
+.storefront-footer .inquiry-explore-links > a {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-content: center;
+    column-gap: .3rem;
+    row-gap: .15rem;
+    padding-inline: 0;
+    line-height: 1.35;
+}
+.storefront-footer .inquiry-contact-links > a { padding-inline: 0; overflow-wrap: anywhere; }
+.storefront-footer .footer-bottom { gap: .4rem; padding-top: 1rem; line-height: 1.5; }
+
+/* Keep core content immediately readable when the user requests reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    :is(.editorial-page, .home-page) .reveal,
+    .menu-page .menu-card.reveal :is(.menu-topline h3, .price, .menu-description, .menu-disclosure) {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
