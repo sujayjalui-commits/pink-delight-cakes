@@ -201,6 +201,12 @@ test("WhatsApp bookings deduplicate, replacement links expire, and a claim belon
   assert.ok(id);
   assert.equal((await (await adminPost("/api/admin/bookings",booking)).json()).id,id);
   assert.equal(env.DB.orderStatusHistory.length,1);
+  const delivery = {...booking, fulfillment:"local_delivery", key:crypto.randomUUID(), date:"2028-02-29", street:"  Flat 5, Test Road  ", pincode:"400080"};
+  for (const invalid of [{...booking,date:"2027-02-31"}, {...delivery,date:"2027-02-29"}, {...delivery,street:" "}, {...delivery,pincode:"000000"}, {...delivery,pincode:undefined}]) {
+    assert.equal((await adminPost("/api/admin/bookings",invalid)).status,400);
+  }
+  const delivered = await (await adminPost("/api/admin/bookings",delivery)).json();
+  assert.equal(env.DB.sqlite.prepare("SELECT delivery_address FROM order_requests WHERE id=?").get(delivered.id).delivery_address,"Flat 5, Test Road, 400080");
   const link = async () => (await (await adminPost("/api/admin/orders/"+id+"/claim-link")).json()).token;
   const old = await link();
   const expired = await link();

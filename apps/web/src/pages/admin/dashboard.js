@@ -3456,6 +3456,17 @@ init().catch((error) => {
     showToast("Dashboard boot failed. Check the browser console and API origin.", "error");
 });
 const manualBooking = document.querySelector('#manual-booking');
+function updateBookingAddressFields() {
+    const delivery = manualBooking.elements.fulfillment.value === 'local_delivery';
+    for (const label of manualBooking.querySelectorAll('[data-booking-address]')) {
+        const input = label.querySelector('input');
+        label.hidden = !delivery;
+        input.disabled = !delivery;
+        input.required = delivery;
+    }
+}
+manualBooking.elements.fulfillment.addEventListener('change', updateBookingAddressFields);
+updateBookingAddressFields();
 let bookingKey = crypto.randomUUID();
 manualBooking.onsubmit = async event => {
     event.preventDefault();
@@ -3467,6 +3478,7 @@ manualBooking.onsubmit = async event => {
         const {id} = await apiRequest('/admin/bookings',{method:'POST',body:{...data,amount:Number(data.amount),key:bookingKey}});
         bookingKey = crypto.randomUUID();
         manualBooking.reset();
+        updateBookingAddressFields();
         feedback.textContent = 'Booking #' + id + ' saved.';
         await loadOrders();
         state.activeOrderId = id;

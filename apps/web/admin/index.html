@@ -169,6 +169,8 @@
 <label>Fulfillment date<input required name="date" type="date"></label>
 <label>Agreed price (₹)<input required name="amount" type="number" min="1" step="1"></label>
 <label>Fulfillment<select name="fulfillment"><option value="pickup">Pickup</option><option value="local_delivery">Delivery</option></select></label>
+<label data-booking-address hidden>Flat, building and street<input name="street" autocomplete="street-address" maxlength="240" disabled></label>
+<label data-booking-address hidden>Delivery pincode<input name="pincode" autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" disabled></label>
 <button class="btn btn-primary">Save confirmed booking</button><p role="status"></p></form></details>
 <div class="filter-row" id="orderFilters"></div>
 

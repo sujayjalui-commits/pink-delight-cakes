@@ -2068,6 +2068,7 @@ select {
 }
 #manual-booking { margin-top: 1rem; gap: 1rem; }
 #manual-booking label, #claim-output label { display: grid; gap: .4rem; min-width: 0; }
+#manual-booking [data-booking-address][hidden] { display: none; }
 #manual-booking input, #manual-booking select, #claim-output input { width: 100%; min-width: 0; }
 #manual-booking button, #claim-output button { align-self: end; justify-self: start; }
 details:has(#manual-booking) > summary { cursor: pointer; font-weight: 600; }
