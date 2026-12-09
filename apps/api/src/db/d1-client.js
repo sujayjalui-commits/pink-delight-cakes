@@ -506,7 +506,7 @@ export async function updateAdminOrderFields(env, orderId, input, options = {}) 
   // Use the exact snapshot against which the service validated the transition.
   const currentOrder = options.currentOrder;
   const columns = {
-    status: "status", quotedAmount: "quoted_amount", internalNote: "internal_note",
+    deliveryAddress: "delivery_address", status: "status", quotedAmount: "quoted_amount", internalNote: "internal_note",
     deliveryStatus: "delivery_status", deliveryEtaStart: "delivery_eta_start",
     deliveryEtaEnd: "delivery_eta_end", deliveryNote: "delivery_note"
   };
@@ -518,9 +518,15 @@ export async function updateAdminOrderFields(env, orderId, input, options = {}) 
     bindings.push(new Date().toISOString());
   }
   assignments.push("version = version + 1", "updated_at = CURRENT_TIMESTAMP");
+  let coverageGuard = "";
+  bindings.push(orderId, input.version);
+  if (options.validatedPincodes !== undefined) {
+    coverageGuard = ` AND (SELECT delivery_pincodes FROM ${tables.businessSettings} ORDER BY id LIMIT 1) = ?`;
+    bindings.push(options.validatedPincodes);
+  }
   const update = env.DB.prepare(`UPDATE ${tables.orderRequests}
-    SET ${assignments.join(", ")} WHERE id = ? AND version = ? RETURNING *`)
-    .bind(...bindings, orderId, input.version);
+    SET ${assignments.join(", ")} WHERE id = ? AND version = ?${coverageGuard} RETURNING *`)
+    .bind(...bindings);
   const statements = [update];
   if (input.status !== undefined && input.status !== currentOrder.status) {
     // changes() refers to the guarded UPDATE immediately before this statement.

@@ -11,13 +11,13 @@ const product = { id: 11, slug: "test-cake", name: "Test cake", category: "birth
 const inquiry = { customerName: "Fixture", customerPhone: "9000000000", productId: "test-cake",
   fulfillmentType: "pickup", notes: "Synthetic request", submissionKey: "test-submission-key-0001" };
 const order = { id: 42, customer_name: "Fixture", customer_phone: "9000000000", product_snapshot: "{}",
-  fulfillment_type: "local_delivery", status: "paid", quoted_amount: 1800, internal_note: "Keep this note",
+  source_channel: "website", delivery_address: "Flat 1, Test Road, 400080", fulfillment_type: "local_delivery", status: "paid", quoted_amount: 1800, internal_note: "Keep this note",
   delivery_status: "delivery_pending", delivery_eta_start: "2026-12-01T10:00:00Z" };
 const productInput = { slug: "test-cake", name: "Updated cake", category: "birthday", shortDescription: "New copy",
   startingPrice: 2000, badge: null, leadTimeHours: 24, availabilityStatus: "available", featured: false,
   imageUrl: null, videoUrl: null, flavors: ["Chocolate"], sizes: [{ label: "1 kg", price: 2000, servings: "8" }], addOns: [] };
 function fixture(t, seed = {}) {
-  const env = createTestEnv(seed);
+  const env = createTestEnv({businessSettings:{brand_name:"Test bakery",delivery_pincodes:"400080,400081"},...seed});
   t.after(() => env.DB.close());
   return env;
 }
@@ -34,13 +34,15 @@ test("simultaneous status and note edits cannot overwrite each other", async (t)
   assert.equal(results.filter((result) => result.ok).length, 1);
   assert.equal(results.find((result) => !result.ok).status, 409);
   assert.equal(env.DB.orderRequests[0].version, 2);
-  assert.equal(env.DB.orderRequests[0].status, "scheduled");
-  assert.equal(env.DB.orderRequests[0].internal_note, "Keep this note");
-  assert.deepEqual(env.DB.orderStatusHistory.map(({ from_status, to_status }) => [from_status, to_status]), [["paid", "scheduled"]]);
+  const scheduled = results[0].ok;
+  const expectedStatus = scheduled ? "scheduled" : "paid";
+  assert.equal(env.DB.orderRequests[0].status, expectedStatus);
+  assert.equal(env.DB.orderRequests[0].internal_note, scheduled ? "Keep this note" : "Concurrent note");
+  assert.deepEqual(env.DB.orderStatusHistory.map(({ from_status, to_status }) => [from_status, to_status]), scheduled ? [["paid", "scheduled"]] : []);
   const retry = await updateAdminOrder(env, 42, { version: 2, internalNote: "Reviewed note" });
-  assert.equal(retry.order.status, "scheduled");
+  assert.equal(retry.order.status, expectedStatus);
   assert.equal(retry.order.version, 3);
-  assert.equal(env.DB.orderStatusHistory.length, 1);
+  assert.equal(env.DB.orderStatusHistory.length, scheduled ? 1 : 0);
 });
 
 test("concurrent cancellation cannot be undone by stale scheduling", async (t) => {
@@ -71,14 +73,29 @@ test("history failure rolls back order fields and version", async (t) => {
   assert.equal(env.DB.orderRequests[0].version, 1);
 });
 
-test("explicit null clears quote and ETA without touching other fields", async (t) => {
-  const env = fixture(t, { orderRequests: [order] });
+test("explicit null clears draft quote and ETA without touching other fields", async (t) => {
+  const env = fixture(t, { orderRequests: [{...order,status:"reviewing"}] });
   const result = await updateAdminOrder(env, 42, { version: 1, quotedAmount: null, deliveryEtaStart: null });
   assert.equal(result.ok, true);
   assert.equal(result.order.quotedAmount, null);
   assert.equal(result.order.deliveryEtaStart, null);
   assert.equal(result.order.internalNote, order.internal_note);
-  assert.equal(result.order.status, "paid");
+  assert.equal(result.order.status, "reviewing");
+});
+
+test("website confirmations require an agreed price and a serviceable delivery address", async t => {
+  const env = fixture(t,{orderRequests:[{...order,status:"new",quoted_amount:null,delivery_address:null}]});
+  const confirm = patch => updateAdminOrder(env,42,{version:1,status:"scheduled",...patch});
+  for (const patch of [{},{quotedAmount:0},{quotedAmount:1200},{quotedAmount:1200,deliveryAddress:" , 400080"},
+      {quotedAmount:1200,deliveryAddress:"Test Road, 400082"},{status:"paid",quotedAmount:1200}]) {
+    assert.equal((await confirm(patch)).status,400);
+  }
+  assert.equal(env.DB.orderStatusHistory.length,0);
+  const saved = await confirm({quotedAmount:1200,deliveryAddress:"Test Road, 400081"});
+  assert.equal(saved.order.deliveryAddress,"Test Road, 400081");
+  assert.equal((await updateAdminOrder(env,42,{version:saved.order.version,quotedAmount:null})).status,400);
+  const pickup = fixture(t,{orderRequests:[{...order,status:"new",fulfillment_type:"pickup",delivery_address:null}]});
+  assert.equal((await updateAdminOrder(pickup,42,{version:1,status:"scheduled"})).ok,true);
 });
 
 test("inquiry history failure leaves no inquiry, and retry saves exactly one", async (t) => {

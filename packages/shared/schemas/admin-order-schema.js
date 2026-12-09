@@ -6,6 +6,8 @@ export function validateAdminOrderUpdate(input) {
     errors.push("version is required; reload the order before saving");
   }
 
+  if (input.deliveryAddress !== undefined && (typeof input.deliveryAddress !== "string" || input.deliveryAddress.length > 340)) errors.push("Enter an address of up to 340 characters.");
+
   if (input.status !== undefined && !ORDER_STATUSES.includes(input.status)) {
     errors.push("status is invalid");
   }
@@ -58,6 +60,7 @@ export function validateAdminOrderUpdate(input) {
     errors.length === 0 &&
     input.status === undefined &&
     input.quotedAmount === undefined &&
+    input.deliveryAddress === undefined &&
     input.internalNote === undefined &&
     input.deliveryStatus === undefined &&
     input.deliveryEtaStart === undefined &&

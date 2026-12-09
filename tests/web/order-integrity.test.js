@@ -36,7 +36,7 @@ test("conflicted admin saves retain draft and version and submit only changed fi
   const context = vm.createContext({
     state: { activeOrderId: 42, orders: [{ id: 42, fulfillmentType: "pickup", version: 3 }],
       formMeta: { order: { version: 2, baseline: JSON.stringify(baseline) } } },
-    orderStatus: { value: "paid" }, orderQuotedAmount: { value: "1800" }, orderInternalNote: { value: "Unsaved draft" },
+    websiteAddress: { disabled: true }, orderStatus: { value: "paid" }, orderQuotedAmount: { value: "1800" }, orderInternalNote: { value: "Unsaved draft" },
     orderSaveButton: {}, setButtonBusy() {}, showToast: (message) => toasts.push(message),
     apiRequest: async (path, options) => { requests.push(options.body); throw Object.assign(new Error("Reload the order"), { status: 409 }); },
     renderOverview() { assert.fail("Conflict must not rerender draft"); },

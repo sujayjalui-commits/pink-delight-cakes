@@ -142,6 +142,7 @@ const orderEmptyState = document.getElementById("orderEmptyState");
 const orderForm = document.getElementById("orderForm");
 const orderSummary = document.getElementById("orderSummary");
 const orderStatus = document.getElementById("orderStatus");
+const websiteAddress = document.getElementById("websiteAddress");
 const orderQuotedAmount = document.getElementById("orderQuotedAmount");
 const orderDeliveryGroup = document.getElementById("orderDeliveryGroup");
 const orderDeliveryStatus = document.getElementById("orderDeliveryStatus");
@@ -1005,6 +1006,7 @@ function getOrderDraftPayload() {
 
     return {
         id: activeOrder.id,
+        deliveryAddress: websiteAddress.disabled ? undefined : websiteAddress.value.trim(),
         status: orderStatus.value,
         quotedAmount: orderQuotedAmount.value ? Number(orderQuotedAmount.value) : null,
         deliveryStatus: orderDeliveryGroup.classList.contains("hidden")
@@ -1572,6 +1574,9 @@ function renderOrderDetail() {
     orderStatus.innerHTML = allowedStatuses.map((status) => `
         <option value="${status}" ${order.status === status ? "selected" : ""}>${escapeHtml(statusLabel(status))}</option>
     `).join("");
+    websiteAddress.disabled = order.sourceChannel !== "website" || order.fulfillmentType !== "local_delivery";
+    websiteAddress.parentElement.classList.toggle("hidden", websiteAddress.disabled);
+    websiteAddress.value = order.deliveryAddress || "";
     orderQuotedAmount.value = order.quotedAmount ?? "";
     if (order.fulfillmentType === "local_delivery") {
         const currentDeliveryStatus = normalizeDeliveryStatus(order.fulfillmentType, order.deliveryStatus);
@@ -2453,6 +2458,7 @@ async function saveOrderPatch(patch, options = {}) {
 
     const nextPatch = {
         version: state.formMeta.order.version,
+        deliveryAddress: websiteAddress.disabled ? undefined : websiteAddress.value.trim(),
         status: patch.status ?? orderStatus.value,
         quotedAmount: patch.quotedAmount !== undefined ? patch.quotedAmount : (orderQuotedAmount.value ? Number(orderQuotedAmount.value) : null),
         deliveryStatus: activeOrder?.fulfillmentType === "local_delivery"
@@ -3364,7 +3370,7 @@ function bindInteractions() {
         renderProductEditor();
     });
 
-    [orderStatus, orderQuotedAmount, orderDeliveryStatus, orderDeliveryEtaStart, orderDeliveryEtaEnd, orderDeliveryNote, orderInternalNote].forEach((field) => {
+    [orderStatus, websiteAddress, orderQuotedAmount, orderDeliveryStatus, orderDeliveryEtaStart, orderDeliveryEtaEnd, orderDeliveryNote, orderInternalNote].forEach((field) => {
         field.addEventListener("input", () => {
             updateFormSaveMeta("order");
             renderReplyTemplatePreview();

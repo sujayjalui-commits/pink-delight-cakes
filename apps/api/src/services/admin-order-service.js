@@ -6,7 +6,7 @@ import {
   getAllowedNextOrderStatuses,
   normalizeDeliveryStatusForFulfillment
 } from "../../../../packages/shared/constants/order-statuses.js";
-import { getAdminOrderById, getAdminOrders, getOrderStatusHistoryByOrderId, updateAdminOrderFields } from "../db/d1-client.js";
+import { getPublicSettings, getAdminOrderById, getAdminOrders, getOrderStatusHistoryByOrderId, updateAdminOrderFields } from "../db/d1-client.js";
 
 function parseJsonField(value, fallback = null) {
   if (!value) {
@@ -135,6 +135,34 @@ export async function updateAdminOrder(env, orderId, input, adminUserId = null) 
     };
   }
 
+  const websiteDelivery = currentOrder.source_channel === "website" && currentOrder.fulfillment_type === "local_delivery";
+  if (input.deliveryAddress !== undefined && !websiteDelivery) {
+    return { ok: false, status: 400, error: "The address field applies only to website delivery inquiries." };
+  }
+  let validatedPincodes;
+  const nextStatus = input.status ?? currentOrder.status;
+  const bookingDetailsChanged = nextStatus !== currentOrder.status ||
+    input.quotedAmount !== undefined && input.quotedAmount !== currentOrder.quoted_amount ||
+    input.deliveryAddress !== undefined && input.deliveryAddress !== currentOrder.delivery_address;
+  if (currentOrder.source_channel === "website" && bookingDetailsChanged && ["paid", "scheduled", "completed"].includes(nextStatus)) {
+    const price = input.quotedAmount === undefined ? currentOrder.quoted_amount : input.quotedAmount;
+    if (!Number.isSafeInteger(price) || price <= 0) {
+      return { ok: false, status: 400, error: "Enter the agreed price before confirming the booking." };
+    }
+    if (websiteDelivery) {
+      const address = input.deliveryAddress === undefined ? currentOrder.delivery_address : input.deliveryAddress;
+      const destination = /^([\s\S]+),\s*([1-9]\d{5})$/.exec(address || "");
+      if (!destination || !destination[1].replace(/[,\s]/g, "")) {
+        return { ok: false, status: 400, error: "Enter the delivery street address followed by a comma and six-digit pincode." };
+      }
+      const settings = await getPublicSettings(env);
+      validatedPincodes = settings?.delivery_pincodes;
+      if (!(validatedPincodes || "").split(/[\s,]+/).includes(destination[2])) {
+        return { ok: false, status: 400, error: "This pincode is outside the configured delivery area." };
+      }
+    }
+  }
+
   const hasDeliveryField = (
     input.deliveryStatus !== undefined
     || input.deliveryEtaStart !== undefined
@@ -172,6 +200,7 @@ export async function updateAdminOrder(env, orderId, input, adminUserId = null) 
 
   const updatedOrder = await updateAdminOrderFields(env, orderId, input, {
     currentOrder,
+    validatedPincodes,
     changedByAdminUserId: adminUserId,
     changeSource: "admin_dashboard"
   });
@@ -180,7 +209,7 @@ export async function updateAdminOrder(env, orderId, input, adminUserId = null) 
     return {
       ok: false,
       status: 409,
-      error: "This order changed while you were saving. Reload the order and review your changes before saving."
+      error: "The order or delivery settings changed while you were saving. Reload the order and try again."
     };
   }
 
