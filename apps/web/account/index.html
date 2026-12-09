@@ -4,7 +4,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,600;6..96,700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>My account | Pink Delight Cakes</title><link rel="stylesheet" href="/src/styles/storefront.css">
-<link rel="stylesheet" href="./account.css"></head>
+<link rel="stylesheet" href="./account.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"><link rel="stylesheet" href="/src/styles/footer.css">
+</head>
 <body class="home-page"><main><header class="account-header"><a href="/">← Pink Delight Cakes</a><h1>My account</h1><p role="status">Checking sign-in…</p><div id="google-button"></div></header><div id="dashboard" hidden><nav aria-label="Account sections"><a href="#addresses">Addresses</a><a href="#profile">Profile</a><a href="#inquiries">My inquiries</a><a href="#orders">Order history</a></nav><div class="panels">
 
 <section id="profile" hidden><h2>Profile</h2><form id="personal"><div class="field"><label for="full-name">Full name</label><input id="full-name" name="name" autocomplete="name" maxlength="80" required></div><div class="field"><label for="mobile">Mobile number (optional)</label><input id="mobile" name="phone" type="tel" autocomplete="tel" placeholder="+91"></div><p>Sign-in method: <span id="method"></span></p><button class="btn btn-primary btn-small">Save changes</button><p role="status" id="feedback"></p></form></section>
@@ -26,4 +27,49 @@
 </form><p id="address-message" role="status"></p></section>
 <section id="inquiries" hidden><h2>My inquiries</h2><div class="history-list" aria-live="polite"></div></section>
 <section id="orders" hidden><h2>Order history</h2><div id="claim-booking" hidden><p>Save this booking to your signed-in account.</p><button type="button" class="btn btn-primary btn-small">Claim booking</button><p role="status"></p></div><div class="history-list" aria-live="polite"></div></section>
-</div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button></div></main><script type="module" src="./account.js"></script></body></html>
+</div></div><div class="account-actions"><button hidden class="btn btn-secondary" id="logout">Sign out</button></div></main>
+<footer class="storefront-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <h3 data-brand-name>Pink Delight Cakes</h3>
+                        <p>Custom home-baked cakes for birthdays, baby showers, anniversaries, and every sweet little celebration in between.</p>
+                        <div class="social-row">
+                            <a href="https://www.facebook.com/PinkDelightCake?mibextid=ZbWKwL" data-facebook-link target="_blank" rel="noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                            <a href="https://www.instagram.com/pinkdelightcake/profilecard/?igsh=MWM1dmFhY2VzOGVvaw==" data-instagram-link target="_blank" rel="noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                            <a href="https://wa.me/918767812121" data-whatsapp-link target="_blank" rel="noreferrer" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="footer-column">
+                        <h4>Explore</h4>
+                        <div class="footer-links inquiry-explore-links">
+                            <a href="/menu/">Signature menu</a>
+                            <a href="/inquiry-model/">Send an inquiry <span class="inquiry-beta">Beta</span></a>
+                            <a href="/how-it-works/">How ordering works</a>
+                            <a href="/#about">About the bakery</a>
+                            <a href="/reviews/">Customer reviews</a>
+                            <a href="/cart/">View inquiry bag</a>
+                            <a data-track-link href="/track/">Track your inquiry <span class="inquiry-beta">Beta</span></a>
+                        </div>
+                    </div>
+
+                    <div class="footer-column">
+                        <h4>Contact</h4>
+                        <div class="footer-links inquiry-contact-links">
+                            <a href="https://www.facebook.com/PinkDelightCake" data-facebook-link target="_blank" rel="noreferrer">Facebook: Pink Delight Cakes<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a href="https://wa.me/918767812121" data-whatsapp-link target="_blank" rel="noreferrer">WhatsApp: <span data-contact-phone>+91 87678 12121</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <a href="https://www.instagram.com/pinkdelightcake/" data-instagram-link target="_blank" rel="noreferrer">Instagram: View profile<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                            <span id="footerLocationText">Local delivery and pickup available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    <span>&copy; 2026 Pink Delight Cakes. All rights reserved.</span>
+                    <span>Built for a small home bakery with a simple order-first experience.</span>
+                </div>
+            </div>
+        </footer>
+<script type="module" src="/src/pages/footer-settings.js"></script>
+<script type="module" src="./account.js"></script></body></html>
