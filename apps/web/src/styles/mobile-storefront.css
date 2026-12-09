@@ -64,6 +64,9 @@
 
 .home-page .hero { min-height: clamp(29rem, 68svh, 35rem); }
 .home-page .hero-copy { padding-top: clamp(2rem, 7svh, 4rem); }
+.home-page .hero-media::before {
+    background: linear-gradient(180deg, #fcf8f2ed 0%, #fcf8f2dc 30%, #fcf8f23d 57%, transparent 75%);
+}
 .home-page .signature-section, .home-page #about.section,
 .editorial-page .section { padding-block: clamp(2.25rem, 8vw, 3.25rem); }
 
@@ -88,6 +91,8 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
 }
+.inquiry-model-section .contact-list { grid-template-columns: minmax(0, 1fr); }
+.inquiry-model-section .contact-item > div { min-width: 0; overflow-wrap: anywhere; }
 .inquiry-model-section .order-form { order: -1; }
 .inquiry-model-section .contact-flow-grid > * { min-width: 0; }
 .inquiry-model-section .journey-card, .cart-page .cart-summary-card { padding: 1rem; }
