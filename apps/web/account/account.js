@@ -8,7 +8,23 @@ async function start() {
   const {account, configured,emailConfigured} = await api('session');
   if (account) {
     status.textContent = 'Signed in as ' + account.display_name;
-    document.querySelector('#method').textContent = account.email_login ? 'Email link' : 'Google';
+    document.querySelector('#method').textContent = account.linked ? 'Google and email link' : account.email_login ? 'Email link' : 'Google';
+    if (!account.linked && configured && emailConfigured) {
+      const link = document.querySelector('#account-link');
+      link.hidden = false;
+      const ready = account.email_login && account.can_link;
+      link.querySelector('p').textContent = ready
+        ? 'Link Google to combine your saved addresses, inquiries and bookings. Choose the Google account with the same email address.'
+        : 'To combine Google and email-link histories, sign out and sign in with a fresh email link sent to your Google email address. Then open Profile and link Google.';
+      const button = link.querySelector('button');
+      button.hidden = !ready;
+      button.onclick = async () => {
+        button.hidden = true;
+        const message = link.querySelector('[role=status]');
+        try { await googleButton(link.querySelector('.link-google-button'),message,true); }
+        catch (error) { message.textContent = error.message; button.hidden = false; }
+      };
+    }
     const logout = document.querySelector('#logout');
     logout.hidden = false;
     logout.onclick = async () => {

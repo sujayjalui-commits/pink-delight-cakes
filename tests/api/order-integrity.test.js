@@ -238,3 +238,35 @@ test("WhatsApp bookings deduplicate, replacement links expire, and a claim belon
   assert.deepEqual((await (await account("alice","history")).json()).items.map(x=>x.booked),[0,1]);
   assert.deepEqual((await (await account("bob","history")).json()).items,[]);
 });
+
+import {linkGoogleIdentity} from "../../apps/api/src/customer-link.js";
+
+test("verified linking combines existing histories once and keeps unrelated customers separate", async t => {
+  const env = fixture(t);
+  const db = env.DB;
+  const email = "customer@example.test";
+  const canonical = "firebase:email-user";
+  const google = "google-user";
+  const session = await hash("link-test-session");
+  for (const id of [canonical,google,"other"]) {
+    await db.prepare("INSERT INTO customer_google_accounts VALUES(?,?)").bind(id,id).run();
+    await db.prepare("INSERT INTO customer_addresses VALUES(?,?,?,?,?,?)").bind(id,id,"Home","Test street","Mumbai","400080").run();
+    await db.prepare("INSERT INTO order_requests(customer_subject,customer_name,customer_phone,product_snapshot,fulfillment_type,status) VALUES(?,?,'9000000000','{}','pickup',?)")
+      .bind(id,id,id===google ? "scheduled":"new").run();
+  }
+  await db.prepare("INSERT INTO customer_verified_emails VALUES(?,?)").bind(canonical,email).run();
+  await db.prepare("INSERT INTO customer_google_sessions VALUES(?,?,unixepoch()+300)").bind(session,canonical).run();
+  await db.prepare("INSERT INTO customer_google_sessions VALUES('old',?,unixepoch()+300)").bind(google).run();
+  const identity = {sub:google,email,email_verified:true};
+  assert.equal(await linkGoogleIdentity(db,session,{...identity,email:"other@example.test"}),false);
+  assert.equal(await linkGoogleIdentity(db,session,{...identity,email_verified:false}),false);
+  assert.equal(await linkGoogleIdentity(db,"expired",identity),false);
+  assert.equal(await linkGoogleIdentity(db,session,identity),true);
+  assert.equal(await linkGoogleIdentity(db,session,identity),true);
+  assert.equal(await linkGoogleIdentity(db,session,{...identity,sub:"other"}),false);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM customer_addresses WHERE subject=?").get(canonical).n,2);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM order_requests WHERE customer_subject=?").get(canonical).n,2);
+  assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM customer_google_sessions WHERE token_hash='old'").get().n,0);
+  const response = await googleAccount(new Request(env.SITE_URL+"/api/customer/session",{headers:{cookie:"pd_customer=link-test-session"}}),env,"session");
+  assert.equal((await response.json()).account.linked,1);
+});

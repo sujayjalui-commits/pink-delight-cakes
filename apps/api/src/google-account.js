@@ -1,4 +1,5 @@
 import { enforceCustomerEmailRateLimit } from './services/rate-limit-service.js';
+import {linkGoogleIdentity} from './customer-link.js';
 import {customerAddresses} from './customer-addresses.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
@@ -50,7 +51,7 @@ export async function googleAccount(request, env, action) {
     return customerAddresses(request,db,owner?.subject,action.split('/')[1],reply);
   }
   if (action === 'session' && request.method === 'GET') {
-    const account = await db.prepare('SELECT COALESCE(name,display_name) AS display_name, phone, subject LIKE \'firebase:%\' AS email_login FROM customer_google_accounts JOIN customer_google_sessions USING(subject) LEFT JOIN customer_profiles USING(subject) WHERE token_hash=? AND expires>?').bind(session, now).first();
+    const account = await db.prepare('SELECT COALESCE(name,display_name) AS display_name, phone, subject LIKE \'firebase:%\' AS email_login, EXISTS (SELECT 1 FROM customer_google_links l WHERE l.account_subject=customer_google_accounts.subject) AS linked, EXISTS (SELECT 1 FROM customer_verified_emails e WHERE e.subject=customer_google_accounts.subject) AS can_link FROM customer_google_accounts JOIN customer_google_sessions USING(subject) LEFT JOIN customer_profiles USING(subject) WHERE token_hash=? AND expires>?').bind(session, now).first();
     return reply({ account, configured: Boolean(env.GOOGLE_CLIENT_ID), emailConfigured: Boolean(env.FIREBASE_API_KEY) });
   }
   if (request.method !== 'POST') return reply({}, 405);
@@ -80,33 +81,50 @@ export async function googleAccount(request, env, action) {
     if (sending) return reply({ok:true});
     const verified = await response.json();
     if (!verified.localId || !verified.email) return reply({error:'Email verification failed.'},401);
-    return createSession('firebase:'+verified.localId, verified.email.split('@')[0]);
+    return createSession('firebase:'+verified.localId, verified.email.split('@')[0], verified.email.trim().toLowerCase());
   }
   if (!env.GOOGLE_CLIENT_ID) return reply({ error: 'Google sign-in is unavailable.' }, 503);
-  if (action === 'challenge') {
+  const linking = action === 'link-challenge' || action === 'link-google';
+  if (linking && !cookies.get('pd_customer')) return reply({error:'Sign in by email first.'},401);
+  if (action === 'challenge' || action === 'link-challenge') {
     const nonce = random();
-    cookie('pd_nonce', nonce, 300);
+    if (linking) cookie('pd_link_nonce', await hash(nonce + session), 300);
+    else cookie('pd_nonce', nonce, 300);
     return reply({ nonce, clientId: env.GOOGLE_CLIENT_ID });
   }
-  if (action !== 'google') return reply({}, 404);
+  if (action !== 'google' && action !== 'link-google') return reply({}, 404);
   let identity;
   try {
     const { credential } = await request.json();
     const { payload } = await jwtVerify(credential, keys, { algorithms: ['RS256'], audience: env.GOOGLE_CLIENT_ID,
       issuer: ['accounts.google.com','https://accounts.google.com'], requiredClaims: ['sub','exp','iat','nonce'], maxTokenAge: '5m' });
-    if (!cookies.get('pd_nonce') || payload.nonce !== cookies.get('pd_nonce')) return reply({}, 401);
+    const validNonce = linking ? cookies.get('pd_link_nonce') === await hash(payload.nonce + session) : payload.nonce === cookies.get('pd_nonce');
+    if (!validNonce) return reply({}, 401);
     identity = payload;
   } catch { return reply({ error: 'Sign-in could not be verified. Try again.' }, 401); }
+  if (linking) {
+    cookie('pd_link_nonce','',0);
+    if (!await linkGoogleIdentity(db,session,identity)) return reply({error:'Sign in with a fresh email link, then choose the Google account with the same verified email. Each method can be linked to one account.'},409);
+    return reply({ok:true});
+  }
   return createSession(identity.sub, String(identity.name || 'Customer'));
-  async function createSession(subject, name) {
-  const token = random();
-  await db.batch([
-    db.prepare('DELETE FROM customer_google_sessions WHERE expires<=? OR token_hash=?').bind(now, session),
-    db.prepare('INSERT INTO customer_google_accounts(subject,display_name) VALUES (?,?) ON CONFLICT(subject) DO UPDATE SET display_name=excluded.display_name').bind(subject,name),
-    db.prepare('INSERT INTO customer_google_sessions VALUES (?,?,?)').bind(await hash(token), subject, now + week)
-  ]);
-  cookie('pd_nonce','',0);
-  cookie('pd_customer',token,week);
-  return reply({ ok: true });
-}
+  async function createSession(subject, name, verifiedEmail) {
+    const token = random();
+    const tokenHash = await hash(token);
+    const statements = [
+      db.prepare('DELETE FROM customer_google_sessions WHERE expires<=? OR token_hash=?').bind(now, session),
+      db.prepare(`INSERT INTO customer_google_accounts(subject,display_name)
+        SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM customer_google_links WHERE google_subject=?)
+        ON CONFLICT(subject) DO UPDATE SET display_name=excluded.display_name`).bind(subject,name,subject)
+    ];
+    if (verifiedEmail) statements.push(db.prepare(`INSERT INTO customer_verified_emails(subject,email) VALUES(?,?)
+      ON CONFLICT(subject) DO UPDATE SET email=excluded.email`).bind(subject,verifiedEmail));
+    statements.push(db.prepare(`INSERT INTO customer_google_sessions(token_hash,subject,expires)
+      VALUES(?,COALESCE((SELECT account_subject FROM customer_google_links WHERE google_subject=?),?),?)`)
+      .bind(tokenHash,subject,subject,now + week));
+    await db.batch(statements);
+    cookie('pd_nonce','',0);
+    cookie('pd_customer',token,week);
+    return reply({ ok: true });
+  }
 }
