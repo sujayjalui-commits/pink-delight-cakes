@@ -1,27 +1,37 @@
 export function captureClaim() {
+  // Remove tokens left by older storefront versions. Only the original link starts a claim.
+  try { localStorage.removeItem('pd.bookingClaim'); } catch {}
   const token = new URLSearchParams(location.hash.slice(1)).get('claim');
-  if (token && /^[a-f0-9-]{36}$/.test(token)) {
-    try { localStorage.setItem('pd.bookingClaim',token); } catch {}
-    history.replaceState(null,'',location.pathname + location.search + '#orders');
-    return token;
-  }
-  try { return localStorage.getItem('pd.bookingClaim'); } catch { return null; }
+  if (token === null) return null;
+  history.replaceState(null,'',location.pathname + location.search + '#orders');
+  return /^[a-f0-9-]{36}$/.test(token) ? token : null;
 }
 
-export function bindHistory(api, token) {
+export function bindHistory(api, pending, claimSession, displayName) {
   const box = document.querySelector('#claim-booking');
-  box.hidden = !token;
   const button = box.querySelector('button');
+  const discard = () => {
+    pending.token = null;
+    box.hidden = true;
+  };
+  box.hidden = !pending.token;
+  if (pending.token) {
+    box.querySelector('p').textContent = 'Save this booking to the account of ' + displayName + '?';
+    box.querySelector('[data-discard]').onclick = discard;
+    window.addEventListener('pagehide',discard,{once:true});
+    document.addEventListener('visibilitychange',() => { if (document.hidden) discard(); });
+    document.querySelector('#logout').addEventListener('click',discard,{once:true});
+  }
   button.onclick = async () => {
+    if (!pending.token) return;
     button.disabled = true;
     try {
-      await api('claim','POST',{token});
-      try { localStorage.removeItem('pd.bookingClaim'); } catch {}
-      box.hidden = true;
+      await api('claim','POST',{token:pending.token,claimSession});
+      discard();
       await load('orders');
     } catch (error) {
-      if (error.status === 410) {
-        try { localStorage.removeItem('pd.bookingClaim'); } catch {}
+      if ([401,409,410].includes(error.status)) {
+        pending.token = null;
         button.hidden = true;
         box.querySelector('p').hidden = true;
       }

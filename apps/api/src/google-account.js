@@ -34,8 +34,11 @@ export async function googleAccount(request, env, action) {
     if (action === 'claim' && request.method === 'POST') {
       const data = await request.json().catch(() => null);
       if (!/^[a-f0-9-]{36}$/.test(data?.token || '')) return reply({error:'Invalid booking link.'},400);
-      const row = await db.prepare('UPDATE order_requests SET customer_subject=?, claim_digest=NULL, claim_expires=NULL WHERE claim_digest=? AND claim_expires>? AND customer_subject IS NULL RETURNING id')
-        .bind(owner.subject,await hash(data.token),now).first();
+      if (data.claimSession !== await hash('claim:' + session)) {
+        return reply({error:'The sign-in session changed. Reopen the original booking link while signed in.'},409);
+      }
+      const row = await db.prepare('UPDATE order_requests SET customer_subject=?, claim_digest=NULL, claim_expires=NULL WHERE claim_digest=? AND claim_expires>? AND customer_subject IS NULL AND EXISTS (SELECT 1 FROM customer_google_sessions WHERE token_hash=? AND subject=? AND expires>unixepoch()) RETURNING id')
+        .bind(owner.subject,await hash(data.token),now,session,owner.subject).first();
       return row ? reply({id:row.id}) : reply({error:'This link has expired or has already been used. Check Order history or ask the bakery for a fresh link.'},410);
     }
     if (action === 'history' || action === 'claim') return reply({},405);
@@ -52,7 +55,7 @@ export async function googleAccount(request, env, action) {
   }
   if (action === 'session' && request.method === 'GET') {
     const account = await db.prepare('SELECT COALESCE(name,display_name) AS display_name, phone, subject LIKE \'firebase:%\' AS email_login, EXISTS (SELECT 1 FROM customer_google_links l WHERE l.account_subject=customer_google_accounts.subject) AS linked, EXISTS (SELECT 1 FROM customer_verified_emails e WHERE e.subject=customer_google_accounts.subject) AS can_link FROM customer_google_accounts JOIN customer_google_sessions USING(subject) LEFT JOIN customer_profiles USING(subject) WHERE token_hash=? AND expires>?').bind(session, now).first();
-    return reply({ account, configured: Boolean(env.GOOGLE_CLIENT_ID), emailConfigured: Boolean(env.FIREBASE_API_KEY) });
+    return reply({ account, claimSession: account ? await hash('claim:' + session) : null, configured: Boolean(env.GOOGLE_CLIENT_ID), emailConfigured: Boolean(env.FIREBASE_API_KEY) });
   }
   if (request.method !== 'POST') return reply({}, 405);
   if (request.headers.get('Origin') !== new URL(env.SITE_URL).origin) return reply({}, 403);

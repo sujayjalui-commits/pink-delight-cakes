@@ -2,10 +2,15 @@ import {emailLogin} from './email-login.js';
 import {api,googleButton} from './google-button.js';
 import {showAddresses} from './addresses.js';
 import {captureClaim, bindHistory} from './history.js';
-const claimToken = captureClaim();
+const pending = {token:captureClaim()};
+window.addEventListener('pagehide',() => { pending.token = null; });
+document.addEventListener('visibilitychange',() => { if (document.hidden) pending.token = null; });
+window.addEventListener('hashchange',() => {
+  if (new URLSearchParams(location.hash.slice(1)).has('claim')) location.reload();
+});
 const status = document.querySelector('[role=status]');
 async function start() {
-  const {account, configured,emailConfigured} = await api('session');
+  const {account, configured,emailConfigured,claimSession} = await api('session');
   if (account) {
     status.textContent = 'Signed in as ' + account.display_name;
     document.querySelector('#method').textContent = account.linked ? 'Google and email link' : account.email_login ? 'Email link' : 'Google';
@@ -33,8 +38,8 @@ async function start() {
     const dashboard = document.querySelector('#dashboard');
     dashboard.hidden = false;
     const panels = [...dashboard.querySelectorAll('.panels > section')];
-    const loadHistory = bindHistory(api,claimToken);
-    if (claimToken) location.hash = 'orders';
+    const loadHistory = bindHistory(api,pending,claimSession,account.display_name);
+    if (pending.token) location.hash = 'orders';
     function navigate() {
       const current = panels.find(panel => '#' + panel.id === location.hash) || panels[0];
       if (['inquiries','orders'].includes(current.id)) loadHistory(current.id);
@@ -65,13 +70,15 @@ async function start() {
     await showAddresses(api).catch(error => document.querySelector('#address-message').textContent = error.message);
     return;
   }
+  const openedBookingLink = Boolean(pending.token);
+  pending.token = null;
   emailLogin(document.querySelector('#google-button'),emailConfigured);
   if (!configured) {
     status.textContent = 'Google sign-in is currently unavailable.';
     return;
   }
   status.textContent = 'Sign in to your bakery account.';
-  if (claimToken) status.textContent = 'Sign in to claim your bakery booking. If you switch browsers, reopen the booking link after signing in.';
+  if (openedBookingLink) status.textContent = 'Sign in first, then reopen the original booking link from your message to claim it.';
   await googleButton(document.querySelector('#google-button'),status);
 }
 start().catch(error => { status.textContent = error.message; });

@@ -209,9 +209,9 @@ test("WhatsApp bookings deduplicate, replacement links expire, and a claim belon
     await env.DB.prepare("INSERT INTO customer_google_accounts VALUES(?,?)").bind(subject,subject).run();
     await env.DB.prepare("INSERT INTO customer_google_sessions VALUES(?,?,unixepoch()+60)").bind(await hash(subject),subject).run();
   }
-  const account = (subject,action,token) => googleAccount(new Request(env.SITE_URL + "/api/customer/" + action,{
+  const account = async (subject,action,token,openedBy=subject) => googleAccount(new Request(env.SITE_URL + "/api/customer/" + action,{
     method:token ? "POST":"GET",headers:{cookie:"pd_customer="+subject,origin:env.SITE_URL},
-    body:token ? JSON.stringify({token}) : undefined
+    body:token ? JSON.stringify({token,claimSession:await hash("claim:"+await hash(openedBy))}) : undefined
   }),env,action);
   const booking = {customer:"Guest",phone:"9000000000",cake:"Raspberry cake",date:"2027-01-02",amount:1200,fulfillment:"pickup",key:crypto.randomUUID()};
   const {id} = await (await adminPost("/api/admin/bookings",booking)).json();
@@ -232,6 +232,7 @@ test("WhatsApp bookings deduplicate, replacement links expire, and a claim belon
   assert.equal((await account("alice","claim",expired)).status,410);
   const current = await link();
   assert.equal((await account("unknown","claim",current)).status,401);
+  assert.equal((await account("bob","claim",current,"alice")).status,409);
   assert.equal((await account("alice","claim",current)).status,200);
   assert.equal((await account("bob","claim",current)).status,410);
   await createPublicOrderRequest(env,inquiry,"alice");

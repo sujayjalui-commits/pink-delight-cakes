@@ -53,3 +53,18 @@ test("conflicted admin saves retain draft and version and submit only changed fi
   await context.saveOrderPatch({ quotedAmount: null });
   assert.equal(requests[1].quotedAmount, null);
 });
+
+test("a booking claim is read once from the original link and never resumed from shared storage", async () => {
+  const {readFileSync} = await import("node:fs");
+  const script = readFileSync(new URL("../../apps/web/account/history.js",import.meta.url),"utf8").split("export function bindHistory")[0].replace("export function","function");
+  const token = "12345678-1234-4321-8123-123456789abc";
+  const location = {hash:"#claim="+token,pathname:"/account/",search:""};
+  const storage = new Map([["pd.bookingClaim","abandoned"]]);
+  const context = vm.createContext({location,URLSearchParams,localStorage:{removeItem:key=>storage.delete(key)},
+    history:{replaceState:(_s,_t,url)=>{location.hash=new URL(url,"https://example.test").hash;}}});
+  vm.runInContext(script,context);
+  assert.equal(context.captureClaim(),token);
+  assert.equal(location.hash,"#orders");
+  assert.equal(storage.size,0);
+  assert.equal(context.captureClaim(),null);
+});
