@@ -5,6 +5,9 @@ import hashlib
 import json
 import sqlite3
 import tempfile
+import subprocess
+
+from customer_recovery import FIELDS, check_schema, live_digest, restored_digest
 from pathlib import Path
 
 REQUIRED_TABLES = {
@@ -13,7 +16,7 @@ REQUIRED_TABLES = {
 }
 
 
-def verify_backup(path):
+def verify_backup(path, expected_customers=None):
     path = Path(path)
     content = path.read_bytes()
     if not content.strip():
@@ -31,14 +34,20 @@ def verify_backup(path):
             if db.in_transaction:
                 raise ValueError("Backup ends with an uncommitted transaction")
             tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            missing = REQUIRED_TABLES - tables
+            missing = (REQUIRED_TABLES | set(FIELDS) | {"customer_google_sessions"}) - tables
             if missing:
                 raise ValueError("Required application tables are missing")
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 raise ValueError("Restored database failed integrity check")
             if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
                 raise ValueError("Restored database has broken foreign keys")
-            return {"file": path.name, "bytes": len(content),
+            check_schema(db)
+            customer_digest = restored_digest(db)
+            if expected_customers is not None and customer_digest != expected_customers:
+                raise ValueError("Restored customer data differs from reference")
+            return {"customerDataSha256": customer_digest,
+                    "customerSourceMatch": "passed" if expected_customers is not None else "unchecked",
+                    "file": path.name, "bytes": len(content),
                     "sha256": hashlib.sha256(content).hexdigest(),
                     "restore": "passed", "integrity": "passed", "foreignKeys": "passed"}
         finally:
@@ -48,13 +57,15 @@ def verify_backup(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--source-database", help="Compare restored customer records with this live D1 database")
     args = parser.parse_args()
     files = sorted(args.directory.glob("*.sql"))
     if not files:
         raise SystemExit("No SQL backups found")
     try:
-        reports = [verify_backup(path) for path in files]
-    except (OSError, UnicodeError, ValueError, sqlite3.Error):
+        reference = live_digest(args.source_database) if args.source_database else None
+        reports = [verify_backup(path, reference) for path in files]
+    except (OSError, UnicodeError, ValueError, KeyError, IndexError, subprocess.SubprocessError, sqlite3.Error):
         # SQL exception text can include data. Keep it out of public Actions logs.
         raise SystemExit("Backup restore verification failed; inspect the export privately.") from None
     (args.directory / "verification.json").write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")

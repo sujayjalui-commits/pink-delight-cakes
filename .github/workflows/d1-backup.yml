@@ -54,20 +54,27 @@ jobs:
       - name: Install Wrangler
         run: npm install --global wrangler@4.80.0
 
-      - name: Export D1 backup
+      - name: Export D1 and verify restored customer data
         timeout-minutes: 30
-        run: node scripts/backups/export-d1.mjs
-
-      - name: Verify backup by restoring into temporary SQLite
-        run: python scripts/backups/verify_backup.py artifacts/d1-backups
+        run: |
+          for attempt in 1 2; do
+            export D1_BACKUP_OUTPUT_DIR="artifacts/d1-backups/attempt-$attempt"
+            node scripts/backups/export-d1.mjs
+            if python scripts/backups/verify_backup.py "$D1_BACKUP_OUTPUT_DIR" --source-database "$D1_DATABASE_NAME"; then
+              echo "VERIFIED_BACKUP_DIR=$D1_BACKUP_OUTPUT_DIR" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Restore comparison failed. A customer update during export can cause a mismatch."
+          done
+          exit 1
 
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: d1-backup-${{ github.run_id }}
           path: |
-            artifacts/d1-backups/*.sql
-            artifacts/d1-backups/verification.json
+            ${{ env.VERIFIED_BACKUP_DIR }}/*.sql
+            ${{ env.VERIFIED_BACKUP_DIR }}/verification.json
           if-no-files-found: error
           retention-days: 14
 
