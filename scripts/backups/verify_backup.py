@@ -16,11 +16,15 @@ REQUIRED_TABLES = {
 }
 
 
+class RestoreError(ValueError):
+    pass
+
+
 def verify_backup(path, expected_customers=None):
     path = Path(path)
     content = path.read_bytes()
     if not content.strip():
-        raise ValueError("Backup is empty")
+        raise RestoreError("Backup is empty")
     with tempfile.TemporaryDirectory(prefix="d1-restore-check-") as temp:
         db = sqlite3.connect(str(Path(temp) / "restored.sqlite"))
         try:
@@ -32,19 +36,19 @@ def verify_backup(path, expected_customers=None):
                               else sqlite3.SQLITE_OK)
             db.executescript(content.decode("utf-8-sig"))
             if db.in_transaction:
-                raise ValueError("Backup ends with an uncommitted transaction")
+                raise RestoreError("Backup ends with an uncommitted transaction")
             tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             missing = (REQUIRED_TABLES | set(FIELDS) | {"customer_google_sessions"}) - tables
             if missing:
-                raise ValueError("Required application tables are missing")
+                raise RestoreError("Missing required tables: " + ", ".join(sorted(missing)))
             if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-                raise ValueError("Restored database failed integrity check")
+                raise RestoreError("Restored database failed integrity check")
             if db.execute("PRAGMA foreign_key_check").fetchone() is not None:
-                raise ValueError("Restored database has broken foreign keys")
+                raise RestoreError("Restored database has broken foreign keys")
             check_schema(db)
             customer_digest = restored_digest(db)
             if expected_customers is not None and customer_digest != expected_customers:
-                raise ValueError("Restored customer data differs from reference")
+                raise RestoreError("Restored customer data differs from reference")
             return {"customerDataSha256": customer_digest,
                     "customerSourceMatch": "passed" if expected_customers is not None else "unchecked",
                     "file": path.name, "bytes": len(content),
@@ -65,9 +69,19 @@ def main():
     try:
         reference = live_digest(args.source_database) if args.source_database else None
         reports = [verify_backup(path, reference) for path in files]
-    except (OSError, UnicodeError, ValueError, KeyError, IndexError, subprocess.SubprocessError, sqlite3.Error):
+    except RestoreError as error:
+        raise SystemExit(str(error)) from None
+    except subprocess.CalledProcessError as error:
+        import re
+        diagnostic = (error.stdout or "") + (error.stderr or "")
+        codes = re.findall(r'(?:code[" ]*:\s*|code: )(\d+)', diagnostic)
+        absent = [name for name in FIELDS if f'no such table: {name}' in diagnostic]
+        raise SystemExit(f"Live reference query failed (exit {error.returncode}, codes {codes}, missing tables {absent})") from None
+    except sqlite3.Error as error:
+        raise SystemExit("SQLite restore failed: " + getattr(error, "sqlite_errorname", "unknown")) from None
+    except (OSError, UnicodeError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
         # SQL exception text can include data. Keep it out of public Actions logs.
-        raise SystemExit("Backup restore verification failed; inspect the export privately.") from None
+        raise SystemExit(f"Backup restore verification failed ({type(error).__name__}); inspect the export privately.") from None
     (args.directory / "verification.json").write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")
     print(f"Verified {len(reports)} SQL backup(s): restore, integrity, and foreign keys passed.")
 
