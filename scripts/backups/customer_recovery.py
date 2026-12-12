@@ -14,47 +14,46 @@ FIELDS = {
     "order_requests": ("id", "customer_subject"),
 }
 
-# Hex-encoded SQLite JSON gives both engines identical byte framing, including NULLs.
-ROWS = " UNION ALL ".join(
-    f"SELECT '{table}' AS kind, {columns[0]} AS record_id, "
-    f"hex(json_array('{table}', {', '.join(columns)})) AS payload FROM {table}"
-    for table, columns in FIELDS.items()
-)
-QUERY = f"SELECT payload FROM ({ROWS}) ORDER BY kind, record_id"
+def select_rows(table, fields):
+    return f"SELECT {', '.join(fields)} FROM {table} ORDER BY {fields[0]}"
 
 
-def digest(rows):
+def digest(records):
     result = hashlib.sha256()
-    for payload in rows:
-        result.update(payload.encode("ascii"))
+    for record in records:
+        result.update(json.dumps(record, ensure_ascii=True, separators=(",", ":")).encode("ascii"))
         result.update(b"\n")
     return result.hexdigest()
 
 
 def restored_digest(db):
-    return digest(row[0] for row in db.execute(QUERY))
+    return digest((table, *row) for table, fields in FIELDS.items()
+                  for row in db.execute(select_rows(table, fields)))
 
 
 def live_digest(database):
-    def rows():
-        offset = 0
+    def records():
         page_size = 200
-        while True:
-            query = f"{QUERY} LIMIT {page_size} OFFSET {offset}"
-            response = subprocess.run(
-                ["wrangler", "d1", "execute", database, "--remote", "--json", "--command", query],
-                capture_output=True, check=True, text=True, encoding="utf-8",
-            )
-            page = json.loads(response.stdout)[0]
-            if not page["success"]:
-                raise ValueError("Customer reference query failed")
-            for row in page["results"]:
-                yield row["payload"]
-            if len(page["results"]) < page_size:
-                return
-            offset += page_size
+        for table, fields in FIELDS.items():
+            offset = 0
+            while True:
+                query = f"{select_rows(table, fields)} LIMIT {page_size} OFFSET {offset}"
+                response = subprocess.run(
+                    ["wrangler", "d1", "execute", database, "--remote", "--json", "--command", query],
+                    capture_output=True, text=True, encoding="utf-8",
+                )
+                if response.returncode:
+                    raise SystemExit(f"Live reference read failed for {table}")
+                page = json.loads(response.stdout)[0]
+                if not page["success"]:
+                    raise SystemExit(f"Live reference read failed for {table}")
+                for row in page["results"]:
+                    yield (table, *(row[field] for field in fields))
+                if len(page["results"]) < page_size:
+                    break
+                offset += page_size
 
-    return digest(rows())
+    return digest(records())
 
 
 def check_schema(db):
