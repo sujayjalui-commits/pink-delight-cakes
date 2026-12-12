@@ -55,14 +55,14 @@ async function readRequiredJsonBody(request) {
   };
 }
 
-export async function handleAdminSetup(request, env) {
+export async function handleAdminSetup(request, env, executionCtx) {
   const sameOriginViolation = requireProtectedAdminMutationRequest(request);
 
   if (sameOriginViolation) {
     return sameOriginViolation;
   }
 
-  const rateLimit = await enforceAdminSetupRateLimit(env, request);
+  const rateLimit = await enforceAdminSetupRateLimit(env, request, executionCtx);
 
   if (!rateLimit.ok) {
     return createJsonResponse(rateLimit, rateLimit.status || 429, createRateLimitHeaders(rateLimit));
@@ -78,14 +78,14 @@ export async function handleAdminSetup(request, env) {
   return createJsonResponse(result, result.ok ? 201 : result.status || 400);
 }
 
-export async function handleAdminLogin(request, env) {
+export async function handleAdminLogin(request, env, executionCtx) {
   const sameOriginViolation = requireProtectedAdminMutationRequest(request);
 
   if (sameOriginViolation) {
     return sameOriginViolation;
   }
 
-  const rateLimit = await enforceAdminLoginRateLimit(env, request);
+  const rateLimit = await enforceAdminLoginRateLimit(env, request, executionCtx);
 
   if (!rateLimit.ok) {
     return createJsonResponse(rateLimit, rateLimit.status || 429, createRateLimitHeaders(rateLimit));

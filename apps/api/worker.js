@@ -76,7 +76,7 @@ const workerHandler = {
         return adminBooking(request,env,pathname);
       }
       if (pathname.startsWith("/api/customer/")) {
-        return await googleAccount(request, env, pathname.slice("/api/customer/".length));
+        return await googleAccount(request, env, pathname.slice("/api/customer/".length), executionCtx);
       }
 
       if (pathname === "/health" || pathname === systemRoutes.health) {
@@ -121,11 +121,11 @@ const workerHandler = {
       }
 
       if (pathname === adminRoutes.setup && method === "POST") {
-        return withCors(await handleAdminSetup(request, env), request, env);
+        return withCors(await handleAdminSetup(request, env, executionCtx), request, env);
       }
 
       if (pathname === adminRoutes.login && method === "POST") {
-        return withCors(await handleAdminLogin(request, env), request, env);
+        return withCors(await handleAdminLogin(request, env, executionCtx), request, env);
       }
 
       if (pathname === adminRoutes.logout && method === "POST") {

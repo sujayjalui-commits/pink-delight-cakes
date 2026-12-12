@@ -11,7 +11,7 @@ export async function hash(value) {
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
 
-export async function googleAccount(request, env, action) {
+export async function googleAccount(request, env, action, executionCtx) {
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   const reply = (body, status = 200) => Response.json(body, { status, headers });
   const cookies = new Map((request.headers.get('Cookie') || '').split(';').map(pair => pair.trim().split('=')));
@@ -72,8 +72,11 @@ export async function googleAccount(request, env, action) {
     const sending = action === 'email-send';
     if (!sending && (typeof body.code !== 'string' || !body.code || body.code.length > 2048)) return reply({error:'Open the link in your email.'},400);
     if (sending) {
-      const limit = await enforceCustomerEmailRateLimit(env,request);
-      if (!limit.ok) return reply({error:limit.error},429);
+      const limit = await enforceCustomerEmailRateLimit(env, request, executionCtx);
+      if (!limit.ok) {
+        headers.set("Retry-After", String(limit.retryAfterSeconds));
+        return reply({error:limit.error},limit.status);
+      }
     }
     const endpoint = sending ? 'sendOobCode' : 'signInWithEmailLink';
     const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+endpoint+'?key='+encodeURIComponent(env.FIREBASE_API_KEY), {

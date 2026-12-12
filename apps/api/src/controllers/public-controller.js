@@ -42,7 +42,7 @@ export async function handleGetTestimonials(env) {
 }
 
 export async function handleLookupOrderRequest(request, env, executionCtx) {
-  const rateLimit = await enforcePublicLookupRateLimit(env, request);
+  const rateLimit = await enforcePublicLookupRateLimit(env, request, executionCtx);
 
   if (!rateLimit.ok) {
     reportMonitoringEvent(env, {
@@ -66,7 +66,7 @@ export async function handleLookupOrderRequest(request, env, executionCtx) {
 }
 
 export async function handleCreateOrderRequest(request, env, executionCtx, subject = null) {
-  const rateLimit = await enforcePublicOrderRateLimit(env, request);
+  const rateLimit = await enforcePublicOrderRateLimit(env, request, executionCtx);
 
   if (!rateLimit.ok) {
     reportMonitoringEvent(env, {

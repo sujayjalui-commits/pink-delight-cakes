@@ -6,6 +6,8 @@ import { createPublicOrderRequest } from "../../apps/api/src/services/order-serv
 import { createProductWithOptions, updateProductWithOptions } from "../../apps/api/src/db/d1-client.js";
 import { handleCreateOrderRequest } from "../../apps/api/src/controllers/public-controller.js";
 
+import { enforceCustomerEmailRateLimit } from "../../apps/api/src/services/rate-limit-service.js";
+
 const product = { id: 11, slug: "test-cake", name: "Test cake", category: "birthday",
   short_description: "Synthetic cake", starting_price: 1800, lead_time_hours: 24, availability_status: "available" };
 const inquiry = { customerName: "Fixture", customerPhone: "9000000000", productId: "test-cake",
@@ -270,4 +272,16 @@ test("verified linking combines existing histories once and keeps unrelated cust
   assert.equal(db.sqlite.prepare("SELECT count(*) AS n FROM customer_google_sessions WHERE token_hash='old'").get().n,0);
   const response = await googleAccount(new Request(env.SITE_URL+"/api/customer/session",{headers:{cookie:"pd_customer=link-test-session"}}),env,"session");
   assert.equal((await response.json()).account.linked,1);
+});
+
+test("email admission reserves each slot once and pauses on a database outage", async (t) => {
+  const env = fixture(t);
+  const request = new Request("https://example.test/");
+  const results = await Promise.all(Array.from({ length: 8 }, () => enforceCustomerEmailRateLimit(env, request)));
+  assert.equal(results.filter(result => result.ok).length, 5);
+  assert.equal(results.filter(result => result.status === 429).length, 3);
+  env.DB.beforeBatch = () => { throw new Error("storage offline"); };
+  const outage = await enforceCustomerEmailRateLimit(env, request);
+  assert.equal(outage.status, 503);
+  assert.equal(outage.retryAfterSeconds, 60);
 });
